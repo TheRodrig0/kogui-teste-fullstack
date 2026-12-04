@@ -8,12 +8,12 @@ from src.models.enums import PerfilUsuario
 from src.models.usuario import Usuario
 from src.security import require_profiles
 
-router = APIRouter(prefix="/uploads", tags=["Uploads"])
+router = APIRouter(prefix="/imagens", tags=["Uploads"])
 
 UPLOAD_DIR = Path(__file__).resolve().parents[2] / "uploads"
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 ALLOWED_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp"}
-MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024  # 5 MB
+MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024  # 2 MB
 CHUNK_SIZE = 64 * 1024  # 64 KB
 
 
@@ -43,7 +43,7 @@ async def upload_imagem(
     while chunk := await arquivo.read(CHUNK_SIZE):
         total_size += len(chunk)
         if total_size > MAX_FILE_SIZE_BYTES:
-            raise BadRequestError("A imagem excede o tamanho máximo permitido de 5 MB.")
+            raise BadRequestError("A imagem excede o tamanho máximo permitido de 2 MB.")
         chunks.append(chunk)
 
     content = b"".join(chunks)

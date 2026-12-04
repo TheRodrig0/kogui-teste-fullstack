@@ -6,6 +6,7 @@ from src.models.enums import PerfilUsuario
 from src.models.imagem_livro import ImagemLivro
 from src.models.livro import Livro
 from src.models.usuario import Usuario
+from src.routers import uploads as uploads_router
 from src.schemas.livro import (
     AutocompleteItem,
     AutocompleteResponse,
@@ -53,6 +54,30 @@ def _build_imagens(imagens: list[ImagemLivroInput]) -> list[ImagemLivro]:
     ]
 
 
+def _escape_like(value: str) -> str:
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def _remove_orphan_upload_files(db: Session, removed_paths: set[str]) -> None:
+    if not removed_paths:
+        return
+
+    still_referenced = set(
+        db.scalars(
+            select(ImagemLivro.Caminho).where(ImagemLivro.Caminho.in_(removed_paths))
+        ).all()
+    )
+    upload_root = uploads_router.UPLOAD_DIR.resolve()
+
+    for caminho in removed_paths - still_referenced:
+        if not caminho.startswith("/uploads/"):
+            continue
+        filename = caminho.removeprefix("/uploads/")
+        file_path = (upload_root / filename).resolve()
+        if file_path.parent == upload_root and file_path.is_file():
+            file_path.unlink(missing_ok=True)
+
+
 def _paginate_livros(stmt, count_stmt, db: Session, page: int, size: int) -> LivroListResponse:
     total = db.scalar(count_stmt) or 0
     offset = (page - 1) * size
@@ -78,10 +103,10 @@ def list_public_livros(
     filters = [Livro.Disponivel.is_(True)]
 
     if nome:
-        filters.append(Livro.Nome.ilike(f"%{nome.strip()}%"))
+        filters.append(Livro.Nome.ilike(f"%{_escape_like(nome.strip())}%", escape="\\"))
 
     if autor:
-        filters.append(Usuario.Nome.ilike(f"%{autor.strip()}%"))
+        filters.append(Usuario.Nome.ilike(f"%{_escape_like(autor.strip())}%", escape="\\"))
 
     stmt = (
         select(Livro)
@@ -101,13 +126,11 @@ def autocomplete_public_livros(db: Session, query: str, limit: int = 10) -> Auto
     if not termo:
         return AutocompleteResponse(sugestoes=[])
 
-    like_term = f"%{termo}%"
-    livros_limit = max(1, (limit + 1) // 2)
-    autores_limit = max(1, limit // 2)
+    like_term = f"%{_escape_like(termo)}%"
 
     livros_rows = db.execute(
         select(Livro.IDLivro, Livro.Nome)
-        .where(Livro.Disponivel.is_(True), Livro.Nome.ilike(like_term))
+        .where(Livro.Disponivel.is_(True), Livro.Nome.ilike(like_term, escape="\\"))
         .order_by(Livro.Nome.asc())
         .limit(limit)
     ).all()
@@ -115,7 +138,7 @@ def autocomplete_public_livros(db: Session, query: str, limit: int = 10) -> Auto
     autores_rows = db.execute(
         select(Usuario.IDUsuario, Usuario.Nome)
         .join(Livro, Livro.IDUsuario == Usuario.IDUsuario)
-        .where(Livro.Disponivel.is_(True), Usuario.Nome.ilike(like_term))
+        .where(Livro.Disponivel.is_(True), Usuario.Nome.ilike(like_term, escape="\\"))
         .distinct()
         .order_by(Usuario.Nome.asc())
         .limit(limit)
@@ -124,12 +147,11 @@ def autocomplete_public_livros(db: Session, query: str, limit: int = 10) -> Auto
     livros_items = [AutocompleteItem(tipo="livro", id=row.IDLivro, valor=row.Nome) for row in livros_rows]
     autores_items = [AutocompleteItem(tipo="autor", id=row.IDUsuario, valor=row.Nome) for row in autores_rows]
 
-    sugestoes = livros_items[:livros_limit] + autores_items[:autores_limit]
-    if len(sugestoes) < limit:
-        restantes = livros_items[livros_limit:] + autores_items[autores_limit:]
-        sugestoes.extend(restantes[: limit - len(sugestoes)])
+    livros_quota = min(len(livros_items), max(limit - len(autores_items), (limit + 1) // 2))
+    autores_quota = limit - livros_quota
+    sugestoes = livros_items[:livros_quota] + autores_items[:autores_quota]
 
-    return AutocompleteResponse(sugestoes=sugestoes[:limit])
+    return AutocompleteResponse(sugestoes=sugestoes)
 
 
 def get_livro_detail(db: Session, id_livro: int, current_user: Usuario | None = None) -> Livro:
@@ -188,6 +210,10 @@ def update_livro(db: Session, id_livro: int, payload: LivroUpdateRequest, curren
     livro = _get_livro_or_404(db, id_livro)
     _ensure_can_manage_livro(livro, current_user)
 
+    old_paths = {img.Caminho for img in livro.imagens}
+    new_paths = {img.Caminho.strip() for img in payload.Imagens}
+    removed_paths = old_paths - new_paths
+
     livro.Nome = payload.Nome.strip()
     livro.Descricao = payload.Descricao.strip()
     livro.Disponivel = payload.Disponivel
@@ -195,6 +221,7 @@ def update_livro(db: Session, id_livro: int, payload: LivroUpdateRequest, curren
     livro.imagens.extend(_build_imagens(payload.Imagens))
 
     db.commit()
+    _remove_orphan_upload_files(db, removed_paths)
     return _get_livro_or_404(db, livro.IDLivro)
 
 
