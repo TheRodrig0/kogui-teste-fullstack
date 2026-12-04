@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
@@ -60,7 +62,8 @@ def register_exception_handlers(app: FastAPI) -> None:
         )
 
     @app.exception_handler(Exception)
-    async def handle_unexpected_error(_request: Request, _exc: Exception) -> JSONResponse:
+    async def handle_unexpected_error(_request: Request, exc: Exception) -> JSONResponse:
+        logging.getLogger(__name__).exception("Erro interno inesperado", exc_info=exc)
         return JSONResponse(
             status_code=500,
             content=_error_payload(

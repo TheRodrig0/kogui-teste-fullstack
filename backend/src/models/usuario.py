@@ -1,14 +1,10 @@
-from datetime import datetime, timezone
+from datetime import datetime
 
 from sqlalchemy import Boolean, DateTime, Enum as SqlEnum, Integer, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from src.database import Base
+from src.database import Base, utc_now
 from src.models.enums import PerfilUsuario
-
-
-def _utc_now() -> datetime:
-    return datetime.now(timezone.utc)
 
 
 class Usuario(Base):
@@ -49,7 +45,7 @@ class Usuario(Base):
 
     CriadoEm: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=_utc_now,
+        default=utc_now,
         nullable=False,
     )
 
