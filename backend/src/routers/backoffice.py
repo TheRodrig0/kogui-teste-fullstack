@@ -6,7 +6,7 @@ from src.models.enums import PerfilUsuario
 from src.models.usuario import Usuario
 from src.schemas.auth import UsuarioResponse
 from src.schemas.livro import LivroListResponse
-from src.schemas.usuario import CreateEscritorRequest
+from src.schemas.usuario import CreateEscritorRequest, UsuarioListResponse
 from src.security import require_profiles
 from src.services import backoffice_service, livro_service
 
@@ -24,14 +24,16 @@ def create_escritor(
     return backoffice_service.create_escritor(db, payload)
 
 
-@router.get("/escritores", response_model=list[UsuarioResponse])
+@router.get("/escritores", response_model=UsuarioListResponse)
 def list_escritores(
+    page: int = Query(default=1, ge=1),
+    size: int = Query(default=12, ge=1, le=50),
     _admin: Usuario = Depends(require_profiles(PerfilUsuario.BACKOFFICE)),
     db: Session = Depends(get_db),
-) -> list[Usuario]:
-    """Lista todos os escritores cadastrados na plataforma."""
+) -> UsuarioListResponse:
+    """Lista todos os escritores cadastrados na plataforma com paginação."""
 
-    return backoffice_service.list_escritores(db)
+    return backoffice_service.list_escritores(db, page=page, size=size)
 
 
 @router.get("/livros", response_model=LivroListResponse)

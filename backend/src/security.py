@@ -87,12 +87,15 @@ def get_optional_current_user(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
     db: Session = Depends(get_db),
 ) -> Usuario | None:
-    """Retorna o usuário autenticado se houver token; caso contrário retorna None."""
+    """Retorna o usuário autenticado se houver token válido; caso contrário retorna None."""
 
     if credentials is None or not credentials.credentials:
         return None
 
-    return get_current_user(credentials=credentials, db=db)
+    try:
+        return get_current_user(credentials=credentials, db=db)
+    except UnauthorizedError:
+        return None
 
 
 def require_profiles(*allowed_profiles: PerfilUsuario):

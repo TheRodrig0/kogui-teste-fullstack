@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field, field_validator
 
-from src.schemas.auth import EMAIL_REGEX, StrippedStr, validate_password_bytes
+from src.schemas.auth import EMAIL_REGEX, StrippedStr, UsuarioResponse, validate_password_bytes
 
 
 class CreateEscritorRequest(BaseModel):
@@ -15,3 +15,12 @@ class CreateEscritorRequest(BaseModel):
     @classmethod
     def check_password_bytes(cls, value: str) -> str:
         return validate_password_bytes(value)
+
+
+class UsuarioListResponse(BaseModel):
+    """Listagem paginada de usuários."""
+
+    items: list[UsuarioResponse]
+    total: int
+    page: int
+    size: int

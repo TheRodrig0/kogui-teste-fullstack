@@ -1,4 +1,5 @@
 from collections.abc import Generator
+from datetime import datetime, timezone
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -22,6 +23,12 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 class Base(DeclarativeBase):
     """Classe base para todos os modelos ORM."""
+
+
+def utc_now() -> datetime:
+    """Retorna o timestamp atual em UTC."""
+
+    return datetime.now(timezone.utc)
 
 
 def get_db() -> Generator[Session, None, None]:

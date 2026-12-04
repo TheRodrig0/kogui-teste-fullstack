@@ -1,13 +1,9 @@
-from datetime import datetime, timezone
+from datetime import datetime
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from src.database import Base
-
-
-def _utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+from src.database import Base, utc_now
 
 
 class Livro(Base):
@@ -36,14 +32,14 @@ class Livro(Base):
 
     CriadoEm: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=_utc_now,
+        default=utc_now,
         nullable=False,
     )
 
     AtualizadoEm: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
-        default=_utc_now,
-        onupdate=_utc_now,
+        default=utc_now,
+        onupdate=utc_now,
         nullable=False,
     )
 

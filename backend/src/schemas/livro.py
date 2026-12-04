@@ -9,7 +9,12 @@ from src.schemas.auth import StrippedStr
 class ImagemLivroInput(BaseModel):
     """Imagem enviada na criação ou edição de um livro."""
 
-    Caminho: StrippedStr = Field(..., min_length=1, max_length=500)
+    Caminho: StrippedStr = Field(
+        ...,
+        min_length=1,
+        max_length=500,
+        pattern=r"^/uploads/[a-zA-Z0-9_-][a-zA-Z0-9._-]*$",
+    )
     Ordem: int = Field(..., ge=1)
 
 
@@ -35,7 +40,7 @@ class AutorResumoResponse(BaseModel):
 
 class _LivroBase(BaseModel):
     Nome: StrippedStr = Field(..., min_length=1, max_length=200)
-    Descricao: StrippedStr = Field(..., min_length=1)
+    Descricao: StrippedStr = Field(..., min_length=1, max_length=5000)
     Disponivel: bool = True
     Imagens: list[ImagemLivroInput] = Field(..., min_length=3)
 
