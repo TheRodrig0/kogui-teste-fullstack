@@ -1,9 +1,10 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from src.models.enums import PerfilUsuario
 from src.models.usuario import Usuario
-from src.schemas.usuario import CreateEscritorRequest
+from src.schemas.auth import UsuarioResponse
+from src.schemas.usuario import CreateEscritorRequest, UsuarioListResponse
 from src.security import hash_password
 from src.services.auth_service import ensure_unique_login_and_email
 
@@ -29,13 +30,23 @@ def create_escritor(db: Session, payload: CreateEscritorRequest) -> Usuario:
     return escritor
 
 
-def list_escritores(db: Session) -> list[Usuario]:
-    """Lista todos os usuários com perfil ESCRITOR."""
+def list_escritores(db: Session, page: int = 1, size: int = 12) -> UsuarioListResponse:
+    """Lista os usuários com perfil ESCRITOR com paginação."""
 
-    return list(
-        db.scalars(
-            select(Usuario)
-            .where(Usuario.Perfil == PerfilUsuario.ESCRITOR)
-            .order_by(Usuario.Nome.asc())
-        ).all()
+    stmt = (
+        select(Usuario)
+        .where(Usuario.Perfil == PerfilUsuario.ESCRITOR)
+        .order_by(Usuario.Nome.asc())
+    )
+    total = db.scalar(
+        select(func.count(Usuario.IDUsuario)).where(Usuario.Perfil == PerfilUsuario.ESCRITOR)
+    ) or 0
+    offset = (page - 1) * size
+    escritores = db.scalars(stmt.offset(offset).limit(size)).all()
+
+    return UsuarioListResponse(
+        items=[UsuarioResponse.model_validate(escritor) for escritor in escritores],
+        total=total,
+        page=page,
+        size=size,
     )

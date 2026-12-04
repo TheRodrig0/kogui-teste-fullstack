@@ -1,25 +1,43 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
 from src.errors.exceptions import BadRequestError, NotFoundError
 from src.models.favorito import Favorito
 from src.models.livro import Livro
 from src.models.usuario import Usuario
+from src.schemas.livro import LivroListResponse, LivroResponse
 
 
-def list_favoritos(db: Session, current_user: Usuario) -> list[Livro]:
-    """Lista os livros disponíveis favoritados pelo leitor autenticado."""
+def list_favoritos(
+    db: Session,
+    current_user: Usuario,
+    page: int = 1,
+    size: int = 12,
+) -> LivroListResponse:
+    """Lista os livros disponíveis favoritados pelo leitor autenticado com paginação."""
 
-    return list(
-        db.scalars(
-            select(Livro)
-            .join(Favorito, Favorito.IDLivro == Livro.IDLivro)
-            .options(joinedload(Livro.autor), joinedload(Livro.imagens))
-            .where(Favorito.IDUsuario == current_user.IDUsuario, Livro.Disponivel.is_(True))
-            .order_by(Favorito.CriadoEm.desc())
-        )
-        .unique()
-        .all()
+    filters = (Favorito.IDUsuario == current_user.IDUsuario, Livro.Disponivel.is_(True))
+    stmt = (
+        select(Livro)
+        .join(Favorito, Favorito.IDLivro == Livro.IDLivro)
+        .options(joinedload(Livro.autor), joinedload(Livro.imagens))
+        .where(*filters)
+        .order_by(Favorito.CriadoEm.desc())
+    )
+    count_stmt = (
+        select(func.count(Livro.IDLivro))
+        .join(Favorito, Favorito.IDLivro == Livro.IDLivro)
+        .where(*filters)
+    )
+    total = db.scalar(count_stmt) or 0
+    offset = (page - 1) * size
+    livros = db.scalars(stmt.offset(offset).limit(size)).unique().all()
+
+    return LivroListResponse(
+        items=[LivroResponse.model_validate(livro) for livro in livros],
+        total=total,
+        page=page,
+        size=size,
     )
 
 
