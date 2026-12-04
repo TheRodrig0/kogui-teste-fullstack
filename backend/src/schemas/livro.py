@@ -3,13 +3,13 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from src.schemas.auth import StrippedStr
-
 
 class ImagemLivroInput(BaseModel):
     """Imagem enviada na criação ou edição de um livro."""
 
-    Caminho: StrippedStr = Field(
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    Caminho: str = Field(
         ...,
         min_length=1,
         max_length=500,
@@ -39,8 +39,10 @@ class AutorResumoResponse(BaseModel):
 
 
 class _LivroBase(BaseModel):
-    Nome: StrippedStr = Field(..., min_length=1, max_length=200)
-    Descricao: StrippedStr = Field(..., min_length=1, max_length=5000)
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    Nome: str = Field(..., min_length=1, max_length=200)
+    Descricao: str = Field(..., min_length=1, max_length=5000)
     Disponivel: bool = True
     Imagens: list[ImagemLivroInput] = Field(..., min_length=3)
 

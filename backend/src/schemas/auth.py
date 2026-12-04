@@ -1,12 +1,8 @@
 from datetime import datetime
-from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 from src.models.enums import PerfilUsuario
-
-EMAIL_REGEX = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
-StrippedStr = Annotated[str, StringConstraints(strip_whitespace=True)]
 
 
 def validate_password_bytes(value: str) -> str:
@@ -19,9 +15,11 @@ def validate_password_bytes(value: str) -> str:
 class RegisterLeitorRequest(BaseModel):
     """Dados para autocadastro de usuário com perfil LEITOR."""
 
-    Nome: StrippedStr = Field(..., min_length=2, max_length=150)
-    Email: StrippedStr = Field(..., max_length=255, pattern=EMAIL_REGEX, examples=["leitor@email.com"])
-    Login: StrippedStr = Field(..., min_length=3, max_length=80)
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    Nome: str = Field(..., min_length=2, max_length=150)
+    Email: EmailStr = Field(..., examples=["leitor@email.com"])
+    Login: str = Field(..., min_length=3, max_length=80)
     Senha: str = Field(..., min_length=6, max_length=72)
 
     @field_validator("Senha")
@@ -33,7 +31,9 @@ class RegisterLeitorRequest(BaseModel):
 class LoginRequest(BaseModel):
     """Credenciais para autenticação."""
 
-    Login: StrippedStr = Field(..., min_length=1, max_length=80)
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    Login: str = Field(..., min_length=1, max_length=80)
     Senha: str = Field(..., min_length=1, max_length=72)
 
 

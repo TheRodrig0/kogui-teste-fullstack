@@ -1,14 +1,16 @@
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
-from src.schemas.auth import EMAIL_REGEX, StrippedStr, UsuarioResponse, validate_password_bytes
+from src.schemas.auth import UsuarioResponse, validate_password_bytes
 
 
 class CreateEscritorRequest(BaseModel):
     """Dados enviados pelo BackOffice para cadastrar um escritor."""
 
-    Nome: StrippedStr = Field(..., min_length=2, max_length=150)
-    Email: StrippedStr = Field(..., max_length=255, pattern=EMAIL_REGEX, examples=["escritor@email.com"])
-    Login: StrippedStr = Field(..., min_length=3, max_length=80)
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    Nome: str = Field(..., min_length=2, max_length=150)
+    Email: EmailStr = Field(..., examples=["escritor@email.com"])
+    Login: str = Field(..., min_length=3, max_length=80)
     Senha: str = Field(..., min_length=6, max_length=72)
 
     @field_validator("Senha")
