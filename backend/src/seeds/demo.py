@@ -1,3 +1,4 @@
+import secrets
 from html import escape
 
 from sqlalchemy import select
@@ -13,9 +14,9 @@ from src.security import hash_password
 from src.seeds.backoffice import run_seed
 
 DEMO_USERS = [
-    ("Machado de Assis", "machado@kogui.com.br", "machado", "Senha@123", PerfilUsuario.ESCRITOR),
-    ("Clarice Lispector", "clarice@kogui.com.br", "clarice", "Senha@123", PerfilUsuario.ESCRITOR),
-    ("Maria Leitora", "maria@kogui.com.br", "maria", "Senha@123", PerfilUsuario.LEITOR),
+    ("Machado de Assis", "machado@estante.com.br", "machado", "Senha@123", PerfilUsuario.ESCRITOR),
+    ("Clarice Lispector", "clarice@estante.com.br", "clarice", "Senha@123", PerfilUsuario.ESCRITOR),
+    ("Maria Leitora", "maria@estante.com.br", "maria", "Senha@123", PerfilUsuario.LEITOR),
 ]
 
 DEMO_LIVROS = [
@@ -44,8 +45,8 @@ DEMO_LIVROS = [
 
 
 def _build_demo_svg(titulo: str, ordem: int) -> str:
-    cores = ["#1e293b", "#312e81", "#0f766e"]
-    cor = cores[(ordem - 1) % len(cores)]
+    r, g, b = (secrets.randbelow(110) + 20 for _ in range(3))
+    cor = f"#{r:02x}{g:02x}{b:02x}"
     titulo_seguro = escape(titulo)
 
     return (
@@ -59,11 +60,11 @@ def _build_demo_svg(titulo: str, ordem: int) -> str:
     )
 
 
-def _ensure_demo_image(filename: str, titulo: str, ordem: int) -> str:
+def _ensure_demo_image(filename: str, titulo: str, ordem: int, *, force: bool = False) -> str:
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     target = UPLOAD_DIR / filename
 
-    if not target.exists():
+    if force or not target.exists():
         target.write_text(_build_demo_svg(titulo, ordem), encoding="utf-8")
 
     return f"/uploads/{filename}"
@@ -98,10 +99,12 @@ def _seed_demo_data(db: Session) -> None:
 
         existing = db.scalar(select(Livro).where(Livro.Nome == nome, Livro.IDUsuario == autor.IDUsuario))
         if existing is not None:
+            for idx, arquivo in enumerate(arquivos, start=1):
+                _ensure_demo_image(arquivo, nome, idx, force=True)
             continue
 
         imagens = [
-            ImagemLivro(Caminho=_ensure_demo_image(arquivo, nome, idx), Ordem=idx)
+            ImagemLivro(Caminho=_ensure_demo_image(arquivo, nome, idx, force=True), Ordem=idx)
             for idx, arquivo in enumerate(arquivos, start=1)
         ]
         

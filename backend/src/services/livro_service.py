@@ -1,3 +1,5 @@
+from typing import Literal
+
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
@@ -119,8 +121,13 @@ def list_public_livros(
     return _paginate_livros(stmt, count_stmt, db, page, size)
 
 
-def autocomplete_public_livros(db: Session, query: str, limit: int = 10) -> AutocompleteResponse:
-    """Retorna sugestões balanceadas de livros disponíveis e autores conforme o usuário digita."""
+def autocomplete_public_livros(
+    db: Session,
+    query: str,
+    limit: int = 10,
+    tipo: Literal["livro", "autor"] | None = None,
+) -> AutocompleteResponse:
+    """Retorna sugestões balanceadas de livros disponíveis e/ou autores conforme o usuário digita."""
 
     termo = query.strip()
     if not termo:
@@ -128,24 +135,32 @@ def autocomplete_public_livros(db: Session, query: str, limit: int = 10) -> Auto
 
     like_term = f"%{_escape_like(termo)}%"
 
-    livros_rows = db.execute(
-        select(Livro.IDLivro, Livro.Nome)
-        .where(Livro.Disponivel.is_(True), Livro.Nome.ilike(like_term, escape="\\"))
-        .order_by(Livro.Nome.asc())
-        .limit(limit)
-    ).all()
+    livros_items: list[AutocompleteItem] = []
+    if tipo in (None, "livro"):
+        livros_rows = db.execute(
+            select(Livro.IDLivro, Livro.Nome)
+            .where(Livro.Disponivel.is_(True), Livro.Nome.ilike(like_term, escape="\\"))
+            .order_by(Livro.Nome.asc())
+            .limit(limit)
+        ).all()
+        livros_items = [AutocompleteItem(tipo="livro", id=row.IDLivro, valor=row.Nome) for row in livros_rows]
 
-    autores_rows = db.execute(
-        select(Usuario.IDUsuario, Usuario.Nome)
-        .join(Livro, Livro.IDUsuario == Usuario.IDUsuario)
-        .where(Livro.Disponivel.is_(True), Usuario.Nome.ilike(like_term, escape="\\"))
-        .distinct()
-        .order_by(Usuario.Nome.asc())
-        .limit(limit)
-    ).all()
+    autores_items: list[AutocompleteItem] = []
+    if tipo in (None, "autor"):
+        autores_rows = db.execute(
+            select(Usuario.IDUsuario, Usuario.Nome)
+            .join(Livro, Livro.IDUsuario == Usuario.IDUsuario)
+            .where(Livro.Disponivel.is_(True), Usuario.Nome.ilike(like_term, escape="\\"))
+            .distinct()
+            .order_by(Usuario.Nome.asc())
+            .limit(limit)
+        ).all()
+        autores_items = [AutocompleteItem(tipo="autor", id=row.IDUsuario, valor=row.Nome) for row in autores_rows]
 
-    livros_items = [AutocompleteItem(tipo="livro", id=row.IDLivro, valor=row.Nome) for row in livros_rows]
-    autores_items = [AutocompleteItem(tipo="autor", id=row.IDUsuario, valor=row.Nome) for row in autores_rows]
+    if tipo == "livro":
+        return AutocompleteResponse(sugestoes=livros_items)
+    if tipo == "autor":
+        return AutocompleteResponse(sugestoes=autores_items)
 
     livros_quota = min(len(livros_items), max(limit - len(autores_items), (limit + 1) // 2))
     autores_quota = limit - livros_quota

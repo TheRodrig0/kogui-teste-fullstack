@@ -10,19 +10,22 @@ from src.security import hash_password
 def run_seed(db: Session) -> None:
     """Garante a existência do usuário BackOffice inicial de forma idempotente."""
 
+    login = settings.BACKOFFICE_LOGIN.strip().lower()
+    email = settings.BACKOFFICE_EMAIL.strip().lower()
+
     existing_admin = db.scalar(
         select(Usuario).where(
-            (Usuario.Login == settings.BACKOFFICE_LOGIN)
-            | (Usuario.Email == settings.BACKOFFICE_EMAIL)
+            (Usuario.Login == login)
+            | (Usuario.Email == email)
         )
     )
     if existing_admin is not None:
         return
 
     admin = Usuario(
-        Nome=settings.BACKOFFICE_NOME,
-        Email=settings.BACKOFFICE_EMAIL,
-        Login=settings.BACKOFFICE_LOGIN,
+        Nome=settings.BACKOFFICE_NOME.strip(),
+        Email=email,
+        Login=login,
         SenhaHash=hash_password(settings.BACKOFFICE_SENHA),
         Perfil=PerfilUsuario.BACKOFFICE,
         Ativo=True,

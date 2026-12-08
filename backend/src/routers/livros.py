@@ -1,3 +1,5 @@
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
@@ -35,11 +37,12 @@ def list_public_livros(
 def autocomplete_livros(
     q: str = Query(..., min_length=1, description="Termo digitado para sugestão"),
     limit: int = Query(default=10, ge=1, le=20),
+    tipo: Literal["livro", "autor"] | None = Query(default=None, description="Filtra apenas livros ou autores"),
     db: Session = Depends(get_db),
 ) -> AutocompleteResponse:
     """Sugestões de livros disponíveis e autores enquanto o usuário digita."""
 
-    return livro_service.autocomplete_public_livros(db, query=q, limit=limit)
+    return livro_service.autocomplete_public_livros(db, query=q, limit=limit, tipo=tipo)
 
 
 @router.get("/livros/{id_livro}", response_model=LivroResponse)

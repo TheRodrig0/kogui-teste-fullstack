@@ -1,8 +1,17 @@
 from datetime import datetime
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from email_validator import EmailNotValidError, validate_email
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from src.models.enums import PerfilUsuario
+
+
+def validate_email_address(value: str) -> str:
+    """Valida o formato do e-mail com mensagem em português."""
+    try:
+        return validate_email(value, check_deliverability=False).normalized
+    except EmailNotValidError:
+        raise ValueError("Informe um endereço de e-mail válido.")
 
 
 def validate_password_bytes(value: str) -> str:
@@ -18,9 +27,14 @@ class RegisterLeitorRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     Nome: str = Field(..., min_length=2, max_length=150)
-    Email: EmailStr = Field(..., examples=["leitor@email.com"])
+    Email: str = Field(..., examples=["leitor@email.com"])
     Login: str = Field(..., min_length=3, max_length=80)
     Senha: str = Field(..., min_length=6, max_length=72)
+
+    @field_validator("Email")
+    @classmethod
+    def check_email(cls, value: str) -> str:
+        return validate_email_address(value)
 
     @field_validator("Senha")
     @classmethod
