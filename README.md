@@ -31,7 +31,7 @@ Aplicação Full-Stack desenvolvida para o teste técnico da **Kogui**, dividida
 ## Pré-requisitos
 
 - **Docker** e **Docker Compose** (PostgreSQL 16 + API FastAPI)
-- **Node.js** (LTS) e **npm** (Front-End Angular)
+- **Node.js 22+ (LTS)** e **npm** (Front-End Angular)
 
 ---
 
@@ -136,19 +136,22 @@ npm test -- --watch=false
 - **Autenticação e sessão:** login realizado exclusivamente pelo campo `Login` (normalizado em minúsculas, assim como `Email`), com autocadastro público restrito ao perfil `LEITOR`. O token JWT (`HS256`, expiração padrão de 60 minutos) é revalidado contra `Usuario.Ativo` no banco a cada requisição autenticada. Senhas exigem de 6 a 72 bytes UTF-8 (limite nativo do `bcrypt`).
 - **Livros, visibilidade e BackOffice:** livros não possuem exclusão física (`DELETE`), sendo ocultados do catálogo público via `Disponivel = false` para preservar histórico e autoria. Apenas `ESCRITOR` publica novas obras; o `BACKOFFICE` edita e alterna visibilidade de qualquer publicação preservando o autor original (`IDUsuario`). Por seguir o modelo de ações equivalentes ao escritor, caso o BackOffice precise impedir alterações de um escritor específico, pode desativar sua conta (`Ativo = false`), bloqueando login e tokens ativos imediatamente sem remover obras já publicadas.
 - **Favoritos:** restritos exclusivamente ao perfil `LEITOR` (`403` para `ESCRITOR`/`BACKOFFICE`), com chave composta `(IDUsuario, IDLivro)` impedindo duplicidade. Livros indisponíveis não podem ser favoritados (`404`); se um livro já favoritado for ocultado depois, ele deixa de aparecer na listagem de favoritos, mas o vínculo é preservado no banco caso volte a ficar disponível.
-- **Upload e ordem das imagens:** realizado em duas etapas (`POST /imagens` antes do JSON de `POST /livros` ou `PUT /livros/{id}`), mantendo a API REST limpa e permitindo preview/reordenação no Front-End (a imagem de menor `Ordem` é a capa). Aceita `.jpg`, `.jpeg`, `.png` e `.webp` até 2 MB, validados por extensão, `Content-Type` e *magic bytes*. Na edição de um livro, arquivos substituídos sem referência restante são removidos do disco automaticamente.
+- **Upload e ordem das imagens:** realizado em duas etapas (`POST /imagens` antes do JSON de `POST /livros` ou `PUT /livros/{id}`), mantendo a API REST limpa e permitindo preview/reordenação no Front-End (a imagem de menor `Ordem` é a capa). Cada livro aceita de **3 a 5 imagens** (mínimo exigido no teste e teto de 5 definido para evitar abuso de armazenamento e manter a galeria enxuta), nos formatos `.jpg`, `.jpeg`, `.png` e `.webp` até 2 MB, validados por extensão, `Content-Type` e *magic bytes*. Na edição de um livro, arquivos substituídos sem referência restante são removidos do disco automaticamente.
 - **Busca, autocomplete e paginação:** `GET /livros` permite busca parcial *case-insensitive* (`ILIKE`) combinável por título e autor com escape de curingas (`%`, `_`, `\`). O `GET /livros/autocomplete` suporta consulta separada por `tipo` (`livro` ou `autor`, usada nos dois campos do Front-End com debounce de 250 ms) ou retorno misto balanceado.
 - **Banco de dados e infraestrutura:** a estrutura é inicializada automaticamente no startup via `Base.metadata.create_all()` (conforme previsto na Seção 05 do teste), com timestamps gravados em UTC. O `docker-compose.yml` orquestra `db` (PostgreSQL 16) e `api` (diferenciais D1 e D2).
 
 ### Decisões de arquitetura e segurança
+- **Separação de camadas:** Back-End organizado em `routers → services → schemas/models` (com `errors/` e `seeds/` dedicados); Front-End Angular 22 modularizado em `core/` (serviços, guards, interceptors), `features/` (telas) e `shared/` (componentes reutilizáveis).
 - **Modelo de Dados:** segue o diagrama UML proposto em **PascalCase** (`Usuario`, `PerfilUsuario`, `Livro`, `ImagemLivro`, `Favorito`) e chaves no formato `ID + Entidade`.
 - **Regras no Back-End:** todas as regras de domínio (mínimo de 3 imagens, unicidade de login/e-mail, ownership e controle por perfil via `require_profiles`) são garantidas na API, com respostas de erro padronizadas (`400`, `401`, `403`, `404`, `422` com sanitização do campo `input` para não expor senhas ou dados brutos inválidos).
 
 ### Bibliotecas auxiliares justificadas
-- **`SQLAlchemy 2` + `psycopg`:** ORM tipado com PostgreSQL 16.
-- **`Pydantic v2` + `pydantic-settings` + `email-validator`:** validação declarativa de contratos HTTP, leitura de `.env` e validação de e-mails com mensagens em português.
-- **`PyJWT` + `bcrypt`:** autenticação baseada em token JWT e hash seguro de senhas.
-- **`Pytest` + `HTTPX` e `Vitest` + `jsdom`:** testes automatizados de integração (API) e unitários (Angular).
+- **Persistência (`SQLAlchemy 2` + `psycopg`):** `SQLAlchemy 2` modela o banco sem SQL manual (PostgreSQL no Docker e SQLite nos testes), com `psycopg` como driver moderno do PostgreSQL 16.
+- **Validação e `.env` (`Pydantic v2` + `pydantic-settings`):** `Pydantic v2` (com `pydantic[email]`) valida contratos, e-mails em português e gera o Swagger; `pydantic-settings` valida o `.env` no startup.
+- **Segurança (`PyJWT` + `bcrypt`):** `PyJWT` emite/valida tokens JWT (mais enxuta e mantida que `python-jose`), junto com `bcrypt` direto para hash de senhas (evitando quebras do `passlib` no Python 3.12+).
+- **Uploads (`python-multipart`):** permite ao FastAPI receber arquivos (`UploadFile`) em `POST /imagens`.
+- **Testes Back-End (`Pytest` + `HTTPX`):** `Pytest` organiza os 88 testes e fixtures, enquanto `HTTPX` sustenta o `TestClient` para testar a API em memória sem subir servidor.
+- **Testes Front-End (`Vitest` + `jsdom`):** `Vitest` roda os 69 testes unitários (padrão rápido do Angular 22), com `jsdom` simulando o DOM no terminal sem navegador.
 
 ### Melhorias futuras
 - **Refresh token:** renovação transparente de sessão sem exigir novo login ao expirar o access token.
