@@ -126,6 +126,7 @@ npm test -- --watch=false
 
 - **D1 — API Dockerizada:** `backend/Dockerfile` (Python 3.12-slim, usuário não-root e `HEALTHCHECK`) e `docker-compose.yml`.
 - **D2 — PostgreSQL 16 Dockerizado:** serviço `db` com healthcheck (`pg_isready`) e volumes persistentes para dados e uploads.
+- **D3 — Documentação da API e do Portal em PDF (ISO/IEC/IEEE 15026-4:2021):** disponível em [`docs/documentacao-api-portal-iso-15026-4.pdf`](docs/documentacao-api-portal-iso-15026-4.pdf) (fonte HTML em [`docs/documentacao-iso-15026-4.html`](docs/documentacao-iso-15026-4.html)), contendo declaração de *tailoring*, visão de processos no ciclo de vida, catálogo dos 19 endpoints REST, mapa das 9 rotas do Portal, análise de riscos (`R01–R08`), matriz de rastreabilidade (*Assurance Case*) e evidências dos 157 testes automatizados.
 - **Extras:** 88 testes de integração no Back-End, 69 testes unitários no Front-End, seed de demonstração (`src.seeds.demo`), configuração via `.env` e commits organizados em branches por feature.
 
 ---
