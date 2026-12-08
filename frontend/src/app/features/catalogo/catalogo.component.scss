@@ -207,6 +207,12 @@
   color: var(--color-subtle);
 }
 
+.autocomplete__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
 .autocomplete__item {
   width: 100%;
   display: flex;

@@ -92,14 +92,18 @@
           </div>
 
           @if (dropdownLivroAberto() && sugestoesLivros().length > 0) {
-          <div class="autocomplete" role="listbox" aria-label="Sugestões de livros">
-            <div class="autocomplete__group">LIVROS</div>
-            @for (item of sugestoesLivros(); track item.id) {
-            <button type="button" class="autocomplete__item" (click)="selecionarSugestaoLivro(item)">
-              <span class="autocomplete__text">{{ item.valor }}</span>
-              <span class="autocomplete__badge autocomplete__badge--book">Livro</span>
-            </button>
-            }
+          <div class="autocomplete">
+            <div class="autocomplete__group" aria-hidden="true">LIVROS</div>
+            <ul class="autocomplete__list" aria-label="Sugestões de livros">
+              @for (item of sugestoesLivros(); track item.id) {
+              <li>
+                <button type="button" class="autocomplete__item" (click)="selecionarSugestaoLivro(item)">
+                  <span class="autocomplete__text">{{ item.valor }}</span>
+                  <span class="autocomplete__badge autocomplete__badge--book">Livro</span>
+                </button>
+              </li>
+              }
+            </ul>
           </div>
           }
         </div>
@@ -120,14 +124,18 @@
           </div>
 
           @if (dropdownAutorAberto() && sugestoesAutores().length > 0) {
-          <div class="autocomplete" role="listbox" aria-label="Sugestões de autores">
-            <div class="autocomplete__group">AUTORES</div>
-            @for (item of sugestoesAutores(); track item.id) {
-            <button type="button" class="autocomplete__item" (click)="selecionarSugestaoAutor(item)">
-              <span class="autocomplete__text">{{ item.valor }}</span>
-              <span class="autocomplete__badge autocomplete__badge--author">Autor</span>
-            </button>
-            }
+          <div class="autocomplete">
+            <div class="autocomplete__group" aria-hidden="true">AUTORES</div>
+            <ul class="autocomplete__list" aria-label="Sugestões de autores">
+              @for (item of sugestoesAutores(); track item.id) {
+              <li>
+                <button type="button" class="autocomplete__item" (click)="selecionarSugestaoAutor(item)">
+                  <span class="autocomplete__text">{{ item.valor }}</span>
+                  <span class="autocomplete__badge autocomplete__badge--author">Autor</span>
+                </button>
+              </li>
+              }
+            </ul>
           </div>
           }
         </div>
@@ -173,25 +181,20 @@
           }
         </a>
 
-            <div class="book-card__meta">
-              <div class="book-card__title-row">
-                <h3>{{ livro.Nome }}</h3>
-                @if (!auth.isAuthenticated() || auth.userRole() === 'LEITOR') {
-                  <button
-                    type="button"
-                    class="fav-btn"
-                    [class.is-favorited]="isFavoritado(livro.IDLivro)"
-                    (click)="alternarFavorito(livro, $event)"
-                    [attr.aria-label]="
+        <div class="book-card__meta">
+          <div class="book-card__title-row">
+            <h3>{{ livro.Nome }}</h3>
+            @if (!auth.isAuthenticated() || auth.userRole() === 'LEITOR') {
+            <button type="button" class="fav-btn" [class.is-favorited]="isFavoritado(livro.IDLivro)"
+              (click)="alternarFavorito(livro, $event)" [attr.aria-label]="
                       isFavoritado(livro.IDLivro) ? 'Remover dos favoritos' : 'Salvar nos favoritos'
-                    "
-                  >
-                    {{ isFavoritado(livro.IDLivro) ? '♥' : '♡' }}
-                  </button>
-                }
-              </div>
-              <p class="book-card__author">{{ livro.autor.Nome }}</p>
-            </div>
+                    ">
+              {{ isFavoritado(livro.IDLivro) ? '♥' : '♡' }}
+            </button>
+            }
+          </div>
+          <p class="book-card__author">{{ livro.autor.Nome }}</p>
+        </div>
 
         <a [routerLink]="['/livros', livro.IDLivro]" class="book-card__cta">Ver Detalhes</a>
       </article>
