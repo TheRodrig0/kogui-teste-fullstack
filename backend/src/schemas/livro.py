@@ -44,17 +44,20 @@ class _LivroBase(BaseModel):
     Nome: str = Field(..., min_length=1, max_length=200)
     Descricao: str = Field(..., min_length=1, max_length=5000)
     Disponivel: bool = True
-    Imagens: list[ImagemLivroInput] = Field(..., min_length=3)
+    Imagens: list[ImagemLivroInput] = Field(..., min_length=3, max_length=5)
 
     @field_validator("Imagens")
     @classmethod
     def validar_imagens(cls, value: list[ImagemLivroInput]) -> list[ImagemLivroInput]:
         ordens = [img.Ordem for img in value]
+
         if len(ordens) != len(set(ordens)):
             raise ValueError("A ordem das imagens não pode ter valores duplicados.")
+        
         caminhos = [img.Caminho for img in value]
         if len(caminhos) != len(set(caminhos)):
             raise ValueError("Os caminhos das imagens não podem ser repetidos.")
+        
         return value
 
 

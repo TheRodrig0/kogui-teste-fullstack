@@ -35,8 +35,11 @@ export class LivroFormComponent implements OnInit {
   readonly salvando = signal(false)
   readonly erroSubmit = signal<string | null>(null)
 
+  readonly maxImagens = 5
   readonly isEdit = computed(() => this.livroId() !== null)
-  readonly imagensValidas = computed(() => this.imagens().length >= 3)
+  readonly imagensValidas = computed(
+    () => this.imagens().length >= 3 && this.imagens().length <= this.maxImagens,
+  )
   readonly rotaRetorno = computed(() =>
     this.auth.userRole() === 'BACKOFFICE' ? ['/backoffice'] : ['/escritor/livros'],
   )
@@ -99,6 +102,12 @@ export class LivroFormComponent implements OnInit {
     input.value = ''
 
     if (files.length === 0) return
+
+    const vagas = this.maxImagens - this.imagens().length
+    if (vagas <= 0 || files.length > vagas) {
+      this.erroUpload.set(`Cada livro pode ter no máximo ${this.maxImagens} imagens.`)
+      return
+    }
 
     this.erroUpload.set(null)
     this.enviandoImagens.set(true)
@@ -167,6 +176,10 @@ export class LivroFormComponent implements OnInit {
     }
     if (imagensNormalizadas.length < 3) {
       this.erroSubmit.set('Envie pelo menos 3 imagens para a galeria do livro.')
+      return
+    }
+    if (imagensNormalizadas.length > this.maxImagens) {
+      this.erroSubmit.set(`Cada livro pode ter no máximo ${this.maxImagens} imagens.`)
       return
     }
 

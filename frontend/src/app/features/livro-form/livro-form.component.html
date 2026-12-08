@@ -75,7 +75,7 @@
               <p>A imagem #1 será usada como capa principal no catálogo.</p>
             </div>
             <span class="min-badge" [class.is-valid]="imagensValidas()">
-              {{ imagens().length }} / 3 imagens mínimas
+              {{ imagens().length }} / {{ maxImagens }} imagens (mín. 3)
             </span>
           </div>
 
@@ -84,7 +84,7 @@
               type="file"
               accept=".jpg,.jpeg,.png,.webp"
               multiple
-              [disabled]="enviandoImagens()"
+              [disabled]="enviandoImagens() || imagens().length >= maxImagens"
               (change)="onArquivosSelecionados($event)"
             />
             @if (enviandoImagens()) {
