@@ -1,0 +1,63 @@
+<header class="navbar" (keydown.escape)="fecharMenu()">
+  <div class="container navbar__inner">
+    <a routerLink="/" class="brand" (click)="fecharMenu()">
+      <img src="logo-estante.svg" alt="" width="34" height="34" class="brand__logo" />
+      <span class="brand__name">Estante</span>
+    </a>
+
+    <div class="actions">
+      @if (isAuthenticated()) {
+      <span class="user-badge">{{ badgeUsuario() }}</span>
+
+      <nav class="nav" aria-label="Navegação principal">
+        @for (link of links(); track link.rota) {
+        <a [routerLink]="link.rota" routerLinkActive="is-active" [class.icon-link]="!!link.icone" [title]="link.texto">
+          @if (link.icone) {
+          <img [src]="link.icone" [alt]="link.texto" width="18" height="18" />
+          } @else {
+          {{ link.texto }}
+          }
+        </a>
+        }
+      </nav>
+
+      <button type="button" class="btn-outline" (click)="sair()">Sair</button>
+      } @else {
+      <a routerLink="/entrar" class="link-login">Entrar</a>
+      <a routerLink="/criar-conta" class="btn-primary">Criar Conta</a>
+      }
+    </div>
+
+    <button type="button" class="menu-toggle" (click)="alternarMenu()">
+      <img [src]="menuAberto() ? 'icons/close.svg' : 'icons/menu.svg'" alt="Menu" width="20" height="20" />
+    </button>
+  </div>
+
+  @if (menuAberto()) {
+  <div id="mobile-nav-menu" class="mobile-menu">
+    <div class="container mobile-menu__inner">
+      @if (isAuthenticated()) {
+      <nav class="mobile-nav" aria-label="Navegação móvel">
+        @for (link of links(); track link.rota) {
+        <a [routerLink]="link.rota" routerLinkActive="is-active" (click)="fecharMenu()">{{ link.texto }}</a>
+        }
+      </nav>
+      }
+
+      <div class="mobile-actions">
+        @if (isAuthenticated()) {
+        <span class="user-badge">{{ badgeUsuario() }}</span>
+        <button type="button" class="btn-outline" (click)="sair()">Sair</button>
+        } @else {
+        <a routerLink="/entrar" class="btn-outline mobile-link-btn" (click)="fecharMenu()">
+          Entrar
+        </a>
+        <a routerLink="/criar-conta" class="btn-primary mobile-link-btn" (click)="fecharMenu()">
+          Criar Conta
+        </a>
+        }
+      </div>
+    </div>
+  </div>
+  }
+</header>
