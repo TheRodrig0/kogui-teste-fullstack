@@ -1,0 +1,4 @@
+.env
+.playwright-mcp/
+.scannerwork/
+sonar-project.properties
