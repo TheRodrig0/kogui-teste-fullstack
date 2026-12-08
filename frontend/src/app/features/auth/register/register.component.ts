@@ -6,7 +6,7 @@ import { Router, RouterLink } from '@angular/router'
 import { AuthService } from '../../../core/services/auth.service'
 import { extractApiError } from '../../../core/utils/api-error'
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const EMAIL_REGEX = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/
 
 @Component({
   selector: 'app-register',
