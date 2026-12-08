@@ -1,6 +1,7 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from src.errors.exceptions import NotFoundError
 from src.models.enums import PerfilUsuario
 from src.models.usuario import Usuario
 from src.schemas.auth import UsuarioResponse
@@ -50,3 +51,21 @@ def list_escritores(db: Session, page: int = 1, size: int = 12) -> UsuarioListRe
         page=page,
         size=size,
     )
+
+
+def set_escritor_status(db: Session, id_usuario: int, ativo: bool) -> Usuario:
+    """Ativa ou desativa um escritor cadastrado (ação exclusiva do BackOffice)."""
+
+    escritor = db.scalar(
+        select(Usuario).where(
+            Usuario.IDUsuario == id_usuario,
+            Usuario.Perfil == PerfilUsuario.ESCRITOR,
+        )
+    )
+    if escritor is None:
+        raise NotFoundError("Escritor não encontrado.")
+
+    escritor.Ativo = ativo
+    db.commit()
+    db.refresh(escritor)
+    return escritor

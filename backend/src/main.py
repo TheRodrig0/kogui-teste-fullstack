@@ -23,7 +23,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="Kogui - Plataforma de Publicação de Livros",
+    title="Estante - Plataforma de Publicação de Livros",
     description="API REST para publicação, busca, favoritos e gestão de livros.",
     version="1.0.0",
     lifespan=lifespan,
