@@ -1,0 +1,154 @@
+<section class="detalhe-page">
+  <div class="container">
+    @if (carregando()) {
+      <div class="state-box">Carregando detalhes da obra...</div>
+    } @else if (erro()) {
+      <div class="state-box state-box--error">
+        <p>{{ erro() }}</p>
+        <a routerLink="/" class="btn-secondary">Voltar ao catálogo</a>
+      </div>
+    } @else if (livro(); as obra) {
+      <nav class="breadcrumb" aria-label="Navegação estrutural">
+        <a routerLink="/">Início</a>
+        <span class="breadcrumb__sep" aria-hidden="true">›</span>
+        <a routerLink="/">Catálogo</a>
+        <span class="breadcrumb__sep" aria-hidden="true">›</span>
+        <span class="breadcrumb__current" aria-current="page">{{ obra.Nome }}</span>
+      </nav>
+
+      <div class="detalhe-grid">
+        <div class="gallery">
+          <div class="gallery__main">
+            @if (imagemSelecionadaUrl(); as mainUrl) {
+              <img [src]="mainUrl" [alt]="obra.Nome" />
+            } @else {
+              <div class="cover-fallback">
+                <span class="cover-fallback__tag">OBRA</span>
+                <strong class="cover-fallback__title">{{ obra.Nome }}</strong>
+                <span class="cover-fallback__author">{{ obra.autor.Nome }}</span>
+              </div>
+            }
+          </div>
+
+          @if (imagensOrdenadas().length > 1) {
+            <div class="gallery__thumbs" role="list" aria-label="Galeria de imagens do livro">
+              @for (img of imagensOrdenadas(); track img.IDImagemLivro; let idx = $index) {
+                <button
+                  type="button"
+                  class="gallery__thumb"
+                  [class.is-active]="idx === imagemAtivaIndex()"
+                  (click)="selecionarImagem(idx)"
+                  [attr.aria-label]="'Visualizar imagem ' + (idx + 1) + ' de ' + obra.Nome"
+                  [attr.aria-pressed]="idx === imagemAtivaIndex()"
+                >
+                  <img
+                    [src]="livroService.resolveImageUrl(img.Caminho)"
+                    [alt]="obra.Nome + ' — imagem ' + (idx + 1)"
+                  />
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="info">
+          <div class="info__header">
+            @if (!obra.Disponivel) {
+              <span class="status-pill">Oculto no catálogo público</span>
+            }
+
+            <h1>{{ obra.Nome }}</h1>
+
+            <p class="info__author">
+              por
+              <a [routerLink]="['/']" [queryParams]="{ autor: obra.autor.Nome }">
+                {{ obra.autor.Nome }}
+              </a>
+            </p>
+          </div>
+
+          <div class="info__synopsis">
+            <h2>Sinopse</h2>
+            <p>{{ obra.Descricao }}</p>
+          </div>
+
+          @if (erroFavorito()) {
+            <p class="info__error" role="alert">{{ erroFavorito() }}</p>
+          }
+
+          <div class="info__actions">
+            @if (podeFavoritar()) {
+              <button
+                type="button"
+                class="btn-primary btn-fav-action"
+                [class.is-saved]="isFavoritado()"
+                [disabled]="processandoFavorito()"
+                (click)="alternarFavoritoPrincipal()"
+              >
+                {{ isFavoritado() ? '♥ Salvo nos Favoritos' : '♥ Salvar nos Favoritos' }}
+              </button>
+            }
+
+            @if (podeEditar()) {
+              <a [routerLink]="['/livros', obra.IDLivro, 'editar']" class="btn-secondary">
+                Editar Obra
+              </a>
+            }
+          </div>
+        </div>
+      </div>
+
+      @if (outrasObras().length > 0) {
+        <section class="related">
+          <header class="related__header">
+            <h2>Outras obras de {{ obra.autor.Nome }}</h2>
+            <a [routerLink]="['/']" [queryParams]="{ autor: obra.autor.Nome }" class="related__all">
+              Ver todas →
+            </a>
+          </header>
+
+          <div class="book-grid">
+            @for (item of outrasObras(); track item.IDLivro) {
+              <article class="book-card">
+                <a [routerLink]="['/livros', item.IDLivro]" class="book-card__cover">
+                  @if (capaLivroUrl(item); as imgUrl) {
+                    <img [src]="imgUrl" [alt]="item.Nome" loading="lazy" />
+                  } @else {
+                    <div class="cover-fallback cover-fallback--card">
+                      <strong class="cover-fallback__title">{{ item.Nome }}</strong>
+                      <span class="cover-fallback__author">{{ item.autor.Nome }}</span>
+                    </div>
+                  }
+                </a>
+
+                <div class="book-card__meta">
+                  <div class="book-card__title-row">
+                    <h3>{{ item.Nome }}</h3>
+                    @if (podeFavoritar()) {
+                      <button
+                        type="button"
+                        class="fav-btn"
+                        [class.is-favorited]="favoritosIds().has(item.IDLivro)"
+                        (click)="alternarFavoritoCard(item, $event)"
+                        [attr.aria-label]="
+                          favoritosIds().has(item.IDLivro)
+                            ? 'Remover dos favoritos'
+                            : 'Salvar nos favoritos'
+                        "
+                      >
+                        {{ favoritosIds().has(item.IDLivro) ? '♥' : '♡' }}
+                      </button>
+                    }
+                  </div>
+                  <p class="book-card__author">{{ item.autor.Nome }}</p>
+                </div>
+
+                <a [routerLink]="['/livros', item.IDLivro]" class="book-card__cta">Ver Detalhes</a>
+              </article>
+            }
+          </div>
+        </section>
+      }
+    }
+  </div>
+</section>

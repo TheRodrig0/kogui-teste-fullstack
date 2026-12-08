@@ -1,0 +1,366 @@
+<section class="backoffice-page">
+  <div class="container">
+    <header class="page-header">
+      <div>
+        <span class="page-eyebrow">ADMINISTRAÇÃO</span>
+        <h1>Painel BackOffice</h1>
+        <p class="page-subtitle">
+          Supervisione todas as publicações da plataforma e cadastre novos escritores.
+        </p>
+      </div>
+    </header>
+
+    <div
+      class="tabs-bar"
+      role="tablist"
+      aria-label="Seções administrativas do BackOffice"
+      (keydown)="onTabKeydown($event)"
+    >
+      <button
+        type="button"
+        role="tab"
+        id="tab-livros"
+        class="tab-btn"
+        [attr.aria-selected]="abaAtiva() === 'livros'"
+        [attr.tabindex]="abaAtiva() === 'livros' ? 0 : -1"
+        (click)="selecionarAba('livros')"
+      >
+        Publicações da Plataforma
+        <span class="tab-count">{{ totalLivros() }}</span>
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        id="tab-escritores"
+        class="tab-btn"
+        [attr.aria-selected]="abaAtiva() === 'escritores'"
+        [attr.tabindex]="abaAtiva() === 'escritores' ? 0 : -1"
+        (click)="selecionarAba('escritores')"
+      >
+        Escritores
+        <span class="tab-count">{{ totalEscritores() }}</span>
+      </button>
+    </div>
+
+    <div role="tabpanel" aria-labelledby="tab-livros" [hidden]="abaAtiva() !== 'livros'">
+      <div class="panel-body">
+        @if (erroAcaoLivro()) {
+          <div class="feedback-banner feedback-banner--error" role="alert">
+            <span>{{ erroAcaoLivro() }}</span>
+            <button
+              type="button"
+              class="feedback-close"
+              (click)="erroAcaoLivro.set(null)"
+              aria-label="Fechar aviso"
+            >
+              ✕
+            </button>
+          </div>
+        }
+
+        @if (carregandoLivros()) {
+          <div class="state-box">Carregando publicações da plataforma...</div>
+        } @else if (erroLivros()) {
+          <div class="state-box state-box--error">
+            <p>{{ erroLivros() }}</p>
+            <button type="button" class="btn-primary" (click)="carregarLivros()">
+              Tentar novamente
+            </button>
+          </div>
+        } @else if (livros().length === 0) {
+          <div class="state-box">Nenhuma publicação encontrada na plataforma.</div>
+        } @else {
+          <div class="surface-card">
+            <div
+              class="table-wrapper"
+              tabindex="0"
+              role="region"
+              aria-label="Publicações da plataforma"
+            >
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Obra</th>
+                    <th scope="col">Autor</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (livro of livros(); track livro.IDLivro) {
+                    <tr>
+                      <th scope="row" class="obra-cell">
+                        <div class="thumb">
+                          @if (capaUrl(livro); as url) {
+                            <img [src]="url" [alt]="livro.Nome" loading="lazy" />
+                          } @else {
+                            <div class="cover-fallback thumb__fallback" aria-hidden="true">
+                              <span>{{ livro.Nome.slice(0, 1) }}</span>
+                            </div>
+                          }
+                        </div>
+                        <span class="obra-cell__title">{{ livro.Nome }}</span>
+                      </th>
+
+                      <td data-label="Autor">{{ livro.autor.Nome }}</td>
+
+                      <td data-label="Status">
+                        <span class="status-pill" [class.is-available]="livro.Disponivel">
+                          {{ livro.Disponivel ? 'Disponível' : 'Oculto' }}
+                        </span>
+                      </td>
+
+                      <td data-label="Ações">
+                        <div class="row-actions">
+                          <button
+                            type="button"
+                            class="btn-toggle"
+                            [disabled]="estaAlterandoLivro(livro.IDLivro)"
+                            [attr.aria-pressed]="livro.Disponivel"
+                            (click)="alternarVisibilidade(livro)"
+                          >
+                            @if (estaAlterandoLivro(livro.IDLivro)) {
+                              Atualizando...
+                            } @else {
+                              {{ livro.Disponivel ? 'Ocultar' : 'Disponibilizar' }}
+                            }
+                          </button>
+                          <a
+                            [routerLink]="['/livros', livro.IDLivro, 'editar']"
+                            class="btn-secondary btn-sm"
+                          >
+                            Editar
+                          </a>
+                        </div>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          @if (totalPaginasLivros() > 1) {
+            <nav class="pagination" aria-label="Paginação de publicações">
+              <button
+                type="button"
+                class="page-btn"
+                [disabled]="pageLivros() <= 1"
+                (click)="irParaPaginaLivros(pageLivros() - 1)"
+              >
+                ‹ Anterior
+              </button>
+
+              @for (p of paginasLivros(); track p) {
+                <button
+                  type="button"
+                  class="page-btn"
+                  [class.is-active]="p === pageLivros()"
+                  (click)="irParaPaginaLivros(p)"
+                >
+                  {{ p }}
+                </button>
+              }
+
+              <button
+                type="button"
+                class="page-btn"
+                [disabled]="pageLivros() >= totalPaginasLivros()"
+                (click)="irParaPaginaLivros(pageLivros() + 1)"
+              >
+                Próxima ›
+              </button>
+            </nav>
+          }
+        }
+      </div>
+    </div>
+
+    <div role="tabpanel" aria-labelledby="tab-escritores" [hidden]="abaAtiva() !== 'escritores'">
+      <div class="panel-body writers-layout">
+        <article class="surface-card form-card">
+          <h2>Cadastrar Novo Escritor</h2>
+          <p class="form-card__desc">
+            Crie credenciais para que um novo autor publique e gerencie obras no Estante.
+          </p>
+
+          @if (erroFormEscritor()) {
+            <div class="feedback-banner feedback-banner--error" role="alert">
+              <span>{{ erroFormEscritor() }}</span>
+            </div>
+          }
+
+          @if (sucessoFormEscritor()) {
+            <div class="feedback-banner feedback-banner--success" role="status">
+              <span>{{ sucessoFormEscritor() }}</span>
+            </div>
+          }
+
+          <form class="writer-form" (ngSubmit)="cadastrarEscritor()">
+            <label class="field">
+              <span>Nome</span>
+              <input
+                type="text"
+                name="nome"
+                required
+                [ngModel]="novoNome()"
+                (ngModelChange)="novoNome.set($event)"
+                placeholder="Ex.: Machado de Assis"
+                autocomplete="name"
+              />
+            </label>
+
+            <label class="field">
+              <span>Email</span>
+              <input
+                type="email"
+                name="email"
+                required
+                [ngModel]="novoEmail()"
+                (ngModelChange)="novoEmail.set($event)"
+                placeholder="autor@estante.com"
+                autocomplete="email"
+              />
+            </label>
+
+            <label class="field">
+              <span>Login</span>
+              <input
+                type="text"
+                name="login"
+                required
+                [ngModel]="novoLogin()"
+                (ngModelChange)="novoLogin.set($event)"
+                placeholder="machado.assis"
+                autocomplete="username"
+              />
+            </label>
+
+            <label class="field">
+              <span>Senha (mín. 6 caracteres)</span>
+              <input
+                type="password"
+                name="senha"
+                required
+                minlength="6"
+                [ngModel]="novaSenha()"
+                (ngModelChange)="novaSenha.set($event)"
+                placeholder="••••••••"
+                autocomplete="new-password"
+              />
+            </label>
+
+            <button type="submit" class="btn-primary submit-btn" [disabled]="criandoEscritor()">
+              {{ criandoEscritor() ? 'Cadastrando...' : 'Cadastrar Escritor' }}
+            </button>
+          </form>
+        </article>
+
+        <div class="writers-list">
+          @if (erroAcaoEscritor()) {
+            <div class="feedback-banner feedback-banner--error" role="alert">
+              <span>{{ erroAcaoEscritor() }}</span>
+            </div>
+          }
+
+          @if (carregandoEscritores()) {
+            <div class="state-box">Carregando escritores cadastrados...</div>
+          } @else if (erroEscritores()) {
+            <div class="state-box state-box--error">
+              <p>{{ erroEscritores() }}</p>
+              <button type="button" class="btn-primary" (click)="carregarEscritores()">
+                Tentar novamente
+              </button>
+            </div>
+          } @else if (escritores().length === 0) {
+            <div class="state-box">Nenhum escritor cadastrado até o momento.</div>
+          } @else {
+            <div class="surface-card">
+              <div
+                class="table-wrapper"
+                tabindex="0"
+                role="region"
+                aria-label="Lista de escritores cadastrados"
+              >
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Nome</th>
+                      <th scope="col">Login</th>
+                      <th scope="col">Email</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (escritor of escritores(); track escritor.IDUsuario) {
+                      <tr>
+                        <th scope="row" class="writer-name">{{ escritor.Nome }}</th>
+                        <td data-label="Login">{{ escritor.Login }}</td>
+                        <td data-label="Email">{{ escritor.Email }}</td>
+                        <td data-label="Status">
+                          <span class="status-pill" [class.is-available]="escritor.Ativo">
+                            {{ escritor.Ativo ? 'Ativo' : 'Inativo' }}
+                          </span>
+                        </td>
+                        <td data-label="Ações">
+                          <button
+                            type="button"
+                            class="btn-toggle"
+                            [disabled]="estaAlterandoEscritor(escritor.IDUsuario)"
+                            [attr.aria-pressed]="escritor.Ativo"
+                            (click)="alternarStatusEscritor(escritor)"
+                          >
+                            @if (estaAlterandoEscritor(escritor.IDUsuario)) {
+                              Atualizando...
+                            } @else {
+                              {{ escritor.Ativo ? 'Desativar' : 'Ativar' }}
+                            }
+                          </button>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            @if (totalPaginasEscritores() > 1) {
+              <nav class="pagination" aria-label="Paginação de escritores">
+                <button
+                  type="button"
+                  class="page-btn"
+                  [disabled]="pageEscritores() <= 1"
+                  (click)="irParaPaginaEscritores(pageEscritores() - 1)"
+                >
+                  ‹ Anterior
+                </button>
+
+                @for (p of paginasEscritores(); track p) {
+                  <button
+                    type="button"
+                    class="page-btn"
+                    [class.is-active]="p === pageEscritores()"
+                    (click)="irParaPaginaEscritores(p)"
+                  >
+                    {{ p }}
+                  </button>
+                }
+
+                <button
+                  type="button"
+                  class="page-btn"
+                  [disabled]="pageEscritores() >= totalPaginasEscritores()"
+                  (click)="irParaPaginaEscritores(pageEscritores() + 1)"
+                >
+                  Próxima ›
+                </button>
+              </nav>
+            }
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

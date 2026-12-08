@@ -1,0 +1,117 @@
+<section class="favoritos-page">
+  <div class="container">
+    <header class="favoritos-header">
+      <div>
+        <span class="favoritos-header__eyebrow">SUA ESTANTE PESSOAL</span>
+        <h1>Meus Favoritos</h1>
+        <p>Livros salvos para ler e acompanhar quando quiser.</p>
+      </div>
+
+      <span class="favoritos-count">
+        {{ total() }} {{ total() === 1 ? 'livro salvo' : 'livros salvos' }}
+      </span>
+    </header>
+
+    @if (erroAcao()) {
+      <div class="favoritos-banner" role="alert">
+        <span>{{ erroAcao() }}</span>
+        <button
+          type="button"
+          class="favoritos-banner__close"
+          (click)="erroAcao.set(null)"
+          aria-label="Fechar aviso"
+        >
+          ✕
+        </button>
+      </div>
+    }
+
+    @if (carregando()) {
+      <div class="state-box">Carregando seus livros favoritos...</div>
+    } @else if (erro()) {
+      <div class="state-box state-box--error">
+        <p>{{ erro() }}</p>
+        <button type="button" class="btn-primary" (click)="carregarFavoritos()">
+          Tentar novamente
+        </button>
+      </div>
+    } @else if (livros().length === 0) {
+      <div class="state-box favoritos-empty">
+        <span class="favoritos-empty__icon" aria-hidden="true">♡</span>
+        <h2>Sua lista de favoritos está vazia</h2>
+        <p>
+          Explore o catálogo público da Estante e clique no coração dos títulos que deseja guardar.
+        </p>
+        <a routerLink="/" class="btn-primary">Explorar Catálogo</a>
+      </div>
+    } @else {
+      <div class="book-grid">
+        @for (livro of livros(); track livro.IDLivro) {
+          <article class="book-card">
+            <a [routerLink]="['/livros', livro.IDLivro]" class="book-card__cover">
+              @if (capaLivroUrl(livro); as imgUrl) {
+                <img [src]="imgUrl" [alt]="livro.Nome" loading="lazy" />
+              } @else {
+                <div class="cover-fallback cover-fallback--card">
+                  <strong class="cover-fallback__title">{{ livro.Nome }}</strong>
+                  <span class="cover-fallback__author">{{ livro.autor.Nome }}</span>
+                </div>
+              }
+            </a>
+
+            <div class="book-card__meta">
+              <div class="book-card__title-row">
+                <h3>{{ livro.Nome }}</h3>
+                <button
+                  type="button"
+                  class="fav-btn is-favorited"
+                  (click)="removerFavorito(livro, $event)"
+                  aria-label="Remover dos favoritos"
+                  title="Remover dos favoritos"
+                >
+                  ♥
+                </button>
+              </div>
+              <p class="book-card__author">{{ livro.autor.Nome }}</p>
+            </div>
+
+            <a [routerLink]="['/livros', livro.IDLivro]" class="book-card__cta">Ver Detalhes</a>
+          </article>
+        }
+      </div>
+
+      @if (totalPaginas() > 1) {
+        <nav class="pagination" aria-label="Paginação dos favoritos">
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="page() <= 1"
+            (click)="irParaPagina(page() - 1)"
+          >
+            ‹ Anterior
+          </button>
+
+          @for (p of paginas(); track p) {
+            <button
+              type="button"
+              class="page-btn"
+              [class.is-active]="p === page()"
+              (click)="irParaPagina(p)"
+            >
+              {{ p }}
+            </button>
+          }
+
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="page() >= totalPaginas()"
+            (click)="irParaPagina(page() + 1)"
+          >
+            Próxima ›
+          </button>
+        </nav>
+      }
+    }
+  </div>
+</section>

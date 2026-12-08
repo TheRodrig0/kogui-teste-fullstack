@@ -1,0 +1,279 @@
+<section class="hero">
+  <div class="container hero__grid">
+    <div class="hero__content">
+      <h1 class="hero__title">
+        Descubra Seu
+        <span class="hero__highlight">
+          Novo Livro
+          <svg class="hero__arc" viewBox="0 0 240 16" fill="none" aria-hidden="true" preserveAspectRatio="none">
+            <path d="M4 12.5C68 3.5 164 2.5 236 10.5" stroke="#E14949" stroke-width="3.2" stroke-linecap="round" />
+          </svg>
+        </span>
+        <br />
+        No Nosso Catálogo<br />
+        De Obras Publicadas
+      </h1>
+
+      <p class="hero__subtitle">
+        Explore gratuitamente livros disponíveis de escritores independentes, filtre por título ou
+        autor com sugestões em tempo real e salve seus títulos favoritos.
+      </p>
+
+      <div class="hero__actions">
+        <button type="button" class="btn-primary" (click)="rolarParaCatalogo()">
+          Explorar Catálogo
+        </button>
+        @if (!auth.isAuthenticated()) {
+        <a routerLink="/criar-conta" class="btn-secondary">Criar Conta Grátis</a>
+        }
+      </div>
+    </div>
+
+    <div class="hero__fan" aria-hidden="true">
+      <div class="fan-card fan-card--back"></div>
+      <div class="fan-card fan-card--mid">
+        @if (capaDestaqueSecundaria(); as sec) {
+        @if (capaLivroUrl(sec); as imgUrl) {
+        <img [src]="imgUrl" [alt]="sec.Nome" />
+        }
+        }
+      </div>
+      <div class="fan-card fan-card--front">
+        @if (capaDestaquePrincipal(); as pri) {
+        @if (capaLivroUrl(pri); as imgUrl) {
+        <img [src]="imgUrl" [alt]="pri.Nome" />
+        } @else {
+        <div class="cover-fallback">
+          <span class="cover-fallback__tag">DESTAQUE</span>
+          <strong class="cover-fallback__title">{{ pri.Nome }}</strong>
+          <span class="cover-fallback__author">{{ pri.autor.Nome }}</span>
+        </div>
+        }
+        } @else {
+        <div class="cover-fallback">
+          <span class="cover-fallback__tag">CLÁSSICO</span>
+          <strong class="cover-fallback__title">Dom Casmurro</strong>
+          <span class="cover-fallback__author">MACHADO DE ASSIS</span>
+        </div>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="catalogo" class="catalog">
+  <div class="container">
+    <header class="catalog__header">
+      <h2>Catálogo Disponível</h2>
+      <p>
+        Acesso público imediato sem necessidade de login — filtre por nome do livro ou por autor
+      </p>
+    </header>
+
+    <div class="filter-panel">
+      <div class="filter-panel__inputs">
+        <div class="search-wrap">
+          <div class="search-bar">
+            <svg class="search-bar__icon" width="17" height="17" viewBox="0 0 24 24" fill="none">
+              <circle cx="11" cy="11" r="7" stroke="#E14949" stroke-width="2.2" />
+              <path d="M20 20L16.2 16.2" stroke="#E14949" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+
+            <input type="text" [ngModel]="filtroNome()" (ngModelChange)="onNomeDigitado($event)" (focus)="
+                dropdownAutorAberto.set(false); dropdownLivroAberto.set(sugestoesLivros().length > 0)
+              " placeholder="Buscar por título do livro..." autocomplete="off"
+              aria-label="Buscar por título do livro" />
+
+            @if (filtroNome()) {
+            <button type="button" class="search-bar__clear" (click)="limparNome()" aria-label="Limpar busca por título">
+              ✕
+            </button>
+            }
+          </div>
+
+          @if (dropdownLivroAberto() && sugestoesLivros().length > 0) {
+          <div class="autocomplete" role="listbox" aria-label="Sugestões de livros">
+            <div class="autocomplete__group">LIVROS</div>
+            @for (item of sugestoesLivros(); track item.id) {
+            <button type="button" class="autocomplete__item" (click)="selecionarSugestaoLivro(item)">
+              <span class="autocomplete__text">{{ item.valor }}</span>
+              <span class="autocomplete__badge autocomplete__badge--book">Livro</span>
+            </button>
+            }
+          </div>
+          }
+        </div>
+
+        <div class="search-wrap search-wrap--author">
+          <div class="search-bar">
+            <input type="text" [ngModel]="filtroAutor()" (ngModelChange)="onAutorDigitado($event)" (focus)="
+                dropdownLivroAberto.set(false);
+                dropdownAutorAberto.set(sugestoesAutores().length > 0)
+              " placeholder="Filtrar por autor..." autocomplete="off" aria-label="Filtrar por autor" />
+
+            @if (filtroAutor()) {
+            <button type="button" class="search-bar__clear" (click)="limparAutor()"
+              aria-label="Limpar filtro por autor">
+              ✕
+            </button>
+            }
+          </div>
+
+          @if (dropdownAutorAberto() && sugestoesAutores().length > 0) {
+          <div class="autocomplete" role="listbox" aria-label="Sugestões de autores">
+            <div class="autocomplete__group">AUTORES</div>
+            @for (item of sugestoesAutores(); track item.id) {
+            <button type="button" class="autocomplete__item" (click)="selecionarSugestaoAutor(item)">
+              <span class="autocomplete__text">{{ item.valor }}</span>
+              <span class="autocomplete__badge autocomplete__badge--author">Autor</span>
+            </button>
+            }
+          </div>
+          }
+        </div>
+
+        @if (temFiltrosAtivos()) {
+        <button type="button" class="btn-clear-filters" (click)="limparFiltros()">Limpar</button>
+        }
+      </div>
+
+      <span class="count-pill">{{ textoTotalLivros() }}</span>
+    </div>
+
+    @if (carregando() && livros().length === 0) {
+    <div class="state-box">Carregando livros do catálogo...</div>
+    } @else if (erro()) {
+    <div class="state-box state-box--error">
+      <p>{{ erro() }}</p>
+      <button type="button" class="btn-primary" (click)="aplicarFiltros()">
+        Tentar novamente
+      </button>
+    </div>
+    } @else if (livros().length === 0) {
+    <div class="state-box">
+      <p>Nenhum livro encontrado com os filtros aplicados.</p>
+      @if (temFiltrosAtivos()) {
+      <button type="button" class="btn-primary" (click)="limparFiltros()">
+        Limpar filtros
+      </button>
+      }
+    </div>
+    } @else {
+    <div class="book-grid" [class.is-loading]="carregando()">
+      @for (livro of livros(); track livro.IDLivro) {
+      <article class="book-card">
+        <a [routerLink]="['/livros', livro.IDLivro]" class="book-card__cover">
+          @if (capaLivroUrl(livro); as imgUrl) {
+          <img [src]="imgUrl" [alt]="livro.Nome" loading="lazy" />
+          } @else {
+          <div class="cover-fallback cover-fallback--card">
+            <strong class="cover-fallback__title">{{ livro.Nome }}</strong>
+            <span class="cover-fallback__author">{{ livro.autor.Nome }}</span>
+          </div>
+          }
+        </a>
+
+            <div class="book-card__meta">
+              <div class="book-card__title-row">
+                <h3>{{ livro.Nome }}</h3>
+                @if (!auth.isAuthenticated() || auth.userRole() === 'LEITOR') {
+                  <button
+                    type="button"
+                    class="fav-btn"
+                    [class.is-favorited]="isFavoritado(livro.IDLivro)"
+                    (click)="alternarFavorito(livro, $event)"
+                    [attr.aria-label]="
+                      isFavoritado(livro.IDLivro) ? 'Remover dos favoritos' : 'Salvar nos favoritos'
+                    "
+                  >
+                    {{ isFavoritado(livro.IDLivro) ? '♥' : '♡' }}
+                  </button>
+                }
+              </div>
+              <p class="book-card__author">{{ livro.autor.Nome }}</p>
+            </div>
+
+        <a [routerLink]="['/livros', livro.IDLivro]" class="book-card__cta">Ver Detalhes</a>
+      </article>
+      }
+    </div>
+
+    @if (livros().length > 0) {
+    <nav class="pagination" aria-label="Paginação do catálogo">
+      <button type="button" class="page-btn page-btn--wide" [disabled]="page() <= 1" (click)="irParaPagina(page() - 1)">
+        ‹ Anterior
+      </button>
+
+      @for (p of paginas(); track p) {
+      <button type="button" class="page-btn" [class.is-active]="p === page()" (click)="irParaPagina(p)">
+        {{ p }}
+      </button>
+      }
+
+      <button type="button" class="page-btn page-btn--wide" [disabled]="page() >= totalPaginas()"
+        (click)="irParaPagina(page() + 1)">
+        Próxima ›
+      </button>
+    </nav>
+    }
+    }
+  </div>
+</section>
+
+<section class="promo">
+  <div class="container promo__grid">
+    <div class="promo__copy">
+      <h2>
+        Monte Sua Estante de <span>Favoritos</span><br />
+        Ou Publique Suas Próprias Obras
+      </h2>
+      <p>
+        Crie sua conta gratuita para salvar livros favoritos ou gerenciar suas próprias publicações
+        no catálogo.
+      </p>
+      <div class="promo__actions">
+        <a routerLink="/criar-conta" class="btn-primary">Criar Conta Grátis</a>
+        <a routerLink="/entrar" class="btn-secondary">Já tenho conta · Entrar</a>
+      </div>
+    </div>
+
+    <div class="promo__cards">
+      <article class="promo-card">
+        <div class="promo-card__icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path
+              d="M12 20.5s-7-4.35-7-10.1A4.4 4.4 0 0 1 9.4 6c1.55 0 2.6.82 2.6 1.65C12 6.82 13.05 6 14.6 6A4.4 4.4 0 0 1 19 10.4c0 5.75-7 10.1-7 10.1Z"
+              stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="promo-card__body">
+          <h3>Para Leitores</h3>
+          <p>Salve seus títulos favoritos e organize sua lista pessoal de leitura.</p>
+        </div>
+      </article>
+
+      <article class="promo-card">
+        <div class="promo-card__icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h12v15.5a.5.5 0 0 1-.5.5H7a2.5 2.5 0 0 0-2.5 2.5V6.5Z"
+              stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
+            <path d="M4.5 19.5A2.5 2.5 0 0 1 7 17h12" stroke="currentColor" stroke-width="1.9" />
+          </svg>
+        </div>
+        <div class="promo-card__body">
+          <h3>Para Escritores</h3>
+          <p>Publique obras com sinopse, galeria de imagens e controle de visibilidade.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <span class="footer__brand">
+      <strong>Estante</strong> · Plataforma Pública de Publicação de Livros
+    </span>
+    <span class="footer__copy">© 2026 Estante. Todos os direitos reservados.</span>
+  </div>
+</footer>
