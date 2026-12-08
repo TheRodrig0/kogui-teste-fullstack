@@ -15,6 +15,7 @@ def _error_payload(status_code: int, message: str, details: object | None = None
         "status": status_code,
         "message": message,
     }
+    
     if details is not None:
         payload["details"] = details
     return payload
@@ -32,12 +33,16 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     async def handle_validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
+        sanitized_errors = [
+            {k: v for k, v in err.items() if k != "input"} if isinstance(err, dict) else err
+            for err in jsonable_encoder(exc.errors())
+        ]
         return JSONResponse(
             status_code=422,
             content=_error_payload(
                 status_code=422,
                 message="Dados de entrada inválidos.",
-                details=jsonable_encoder(exc.errors()),
+                details=sanitized_errors,
             ),
         )
 
