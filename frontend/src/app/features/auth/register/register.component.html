@@ -1,0 +1,87 @@
+<section class="auth-page">
+  <div class="container auth-page__wrap">
+    <article class="auth-card">
+      <header class="auth-card__header">
+        <span class="auth-card__eyebrow">CONTA DE LEITOR</span>
+        <h1>Criar Conta Grátis</h1>
+        <p>Cadastre-se gratuitamente para montar sua estante pessoal de livros favoritos.</p>
+      </header>
+
+      @if (erro()) {
+        <div class="auth-alert" role="alert">{{ erro() }}</div>
+      }
+
+      <form class="auth-form" (ngSubmit)="criarConta()" novalidate>
+        <div class="form-field">
+          <label for="nome-input">Nome completo</label>
+          <input
+            id="nome-input"
+            type="text"
+            name="Nome"
+            [ngModel]="nome()"
+            (ngModelChange)="nome.set($event)"
+            placeholder="Ex.: Maria Clara"
+            autocomplete="name"
+            minlength="2"
+            required
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="email-input">E-mail</label>
+          <input
+            id="email-input"
+            type="email"
+            name="Email"
+            [ngModel]="email()"
+            (ngModelChange)="email.set($event)"
+            placeholder="voce@exemplo.com"
+            autocomplete="email"
+            required
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="login-input">Login</label>
+          <input
+            id="login-input"
+            type="text"
+            name="Login"
+            [ngModel]="login()"
+            (ngModelChange)="login.set($event)"
+            placeholder="Mínimo 3 caracteres"
+            autocomplete="username"
+            minlength="3"
+            required
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="senha-input">Senha</label>
+          <input
+            id="senha-input"
+            type="password"
+            name="Senha"
+            [ngModel]="senha()"
+            (ngModelChange)="senha.set($event)"
+            placeholder="Entre 6 e 72 caracteres"
+            autocomplete="new-password"
+            minlength="6"
+            maxlength="72"
+            required
+          />
+          <span class="form-field__hint">Mínimo de 6 caracteres (máximo de 72 bytes).</span>
+        </div>
+
+        <button type="submit" class="btn-primary auth-form__submit" [disabled]="carregando()">
+          {{ carregando() ? 'Criando conta...' : 'Criar Conta Grátis' }}
+        </button>
+      </form>
+
+      <footer class="auth-card__footer">
+        <span>Já possui uma conta?</span>
+        <a routerLink="/entrar" class="auth-card__link">Entrar</a>
+      </footer>
+    </article>
+  </div>
+</section>

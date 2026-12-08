@@ -1,0 +1,54 @@
+<section class="auth-page">
+  <div class="container auth-page__wrap">
+    <article class="auth-card">
+      <header class="auth-card__header">
+        <span class="auth-card__eyebrow">ACESSO À ESTANTE</span>
+        <h1>Entrar na sua conta</h1>
+        <p>Acesse seus livros favoritos, gerencie suas obras ou administre a plataforma.</p>
+      </header>
+
+      @if (erro()) {
+        <div class="auth-alert" role="alert">{{ erro() }}</div>
+      }
+
+      <form class="auth-form" (ngSubmit)="entrar()" novalidate>
+        <div class="form-field">
+          <label for="login-input">Login</label>
+          <input
+            id="login-input"
+            type="text"
+            name="Login"
+            [ngModel]="login()"
+            (ngModelChange)="login.set($event)"
+            placeholder="Seu login de acesso"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="form-field">
+          <label for="senha-input">Senha</label>
+          <input
+            id="senha-input"
+            type="password"
+            name="Senha"
+            [ngModel]="senha()"
+            (ngModelChange)="senha.set($event)"
+            placeholder="Digite sua senha"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn-primary auth-form__submit" [disabled]="carregando()">
+          {{ carregando() ? 'Entrando...' : 'Entrar' }}
+        </button>
+      </form>
+
+      <footer class="auth-card__footer">
+        <span>Ainda não tem conta de leitor?</span>
+        <a routerLink="/criar-conta" class="auth-card__link">Criar Conta Grátis</a>
+      </footer>
+    </article>
+  </div>
+</section>

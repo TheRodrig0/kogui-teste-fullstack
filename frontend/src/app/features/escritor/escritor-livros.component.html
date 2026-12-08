@@ -1,0 +1,155 @@
+<section class="escritor-page">
+  <div class="container">
+    <header class="page-header">
+      <div>
+        <span class="page-eyebrow">ÁREA DO ESCRITOR</span>
+        <h1>Minhas Obras Publicadas</h1>
+        <p class="page-subtitle">
+          Gerencie seus títulos, acompanhe a galeria de imagens e controle a visibilidade no
+          catálogo.
+        </p>
+      </div>
+
+      <a routerLink="/escritor/livros/novo" class="btn-primary">+ Publicar Novo Livro</a>
+    </header>
+
+    @if (erroAcao()) {
+      <div class="feedback-banner feedback-banner--error" role="alert">
+        <span>{{ erroAcao() }}</span>
+        <button
+          type="button"
+          class="feedback-close"
+          (click)="erroAcao.set(null)"
+          aria-label="Fechar aviso"
+        >
+          ✕
+        </button>
+      </div>
+    }
+
+    @if (carregando()) {
+      <div class="state-box">Carregando suas obras publicadas...</div>
+    } @else if (erro()) {
+      <div class="state-box state-box--error">
+        <p>{{ erro() }}</p>
+        <button type="button" class="btn-primary" (click)="carregarLivros()">
+          Tentar novamente
+        </button>
+      </div>
+    } @else if (livros().length === 0) {
+      <div class="state-box">
+        <p>Você ainda não publicou nenhum livro na plataforma.</p>
+        <a routerLink="/escritor/livros/novo" class="btn-primary">+ Publicar Novo Livro</a>
+      </div>
+    } @else {
+      <div class="table-card">
+        <div
+          class="table-wrapper"
+          tabindex="0"
+          role="region"
+          aria-label="Lista de obras publicadas"
+        >
+          <table class="works-table">
+            <thead>
+              <tr>
+                <th scope="col">Obra</th>
+                <th scope="col">Galeria</th>
+                <th scope="col">Status</th>
+                <th scope="col">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (livro of livros(); track livro.IDLivro) {
+                <tr>
+                  <th scope="row" class="obra-cell">
+                    <div class="thumb">
+                      @if (capaUrl(livro); as url) {
+                        <img [src]="url" [alt]="livro.Nome" loading="lazy" />
+                      } @else {
+                        <div class="cover-fallback thumb__fallback" aria-hidden="true">
+                          <span>{{ livro.Nome.slice(0, 1) }}</span>
+                        </div>
+                      }
+                    </div>
+                    <div class="obra-cell__info">
+                      <span class="obra-cell__title">{{ livro.Nome }}</span>
+                      <span class="obra-cell__id">#{{ livro.IDLivro }}</span>
+                    </div>
+                  </th>
+
+                  <td data-label="Galeria">
+                    <span class="muted-text">{{ livro.imagens.length }} imagens</span>
+                  </td>
+
+                  <td data-label="Status">
+                    <span class="status-pill" [class.is-available]="livro.Disponivel">
+                      {{ livro.Disponivel ? 'Disponível' : 'Oculto' }}
+                    </span>
+                  </td>
+
+                  <td data-label="Ações">
+                    <div class="row-actions">
+                      <button
+                        type="button"
+                        class="btn-toggle"
+                        [disabled]="estaAlterando(livro.IDLivro)"
+                        [attr.aria-pressed]="livro.Disponivel"
+                        (click)="alternarVisibilidade(livro)"
+                      >
+                        @if (estaAlterando(livro.IDLivro)) {
+                          Atualizando...
+                        } @else {
+                          {{ livro.Disponivel ? 'Ocultar' : 'Disponibilizar' }}
+                        }
+                      </button>
+                      <a
+                        [routerLink]="['/livros', livro.IDLivro, 'editar']"
+                        class="btn-secondary btn-sm"
+                      >
+                        Editar
+                      </a>
+                      <a [routerLink]="['/livros', livro.IDLivro]" class="btn-link">Ver</a>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      @if (totalPaginas() > 1) {
+        <nav class="pagination" aria-label="Paginação de minhas obras">
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="page() <= 1"
+            (click)="irParaPagina(page() - 1)"
+          >
+            ‹ Anterior
+          </button>
+
+          @for (p of paginas(); track p) {
+            <button
+              type="button"
+              class="page-btn"
+              [class.is-active]="p === page()"
+              (click)="irParaPagina(p)"
+            >
+              {{ p }}
+            </button>
+          }
+
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="page() >= totalPaginas()"
+            (click)="irParaPagina(page() + 1)"
+          >
+            Próxima ›
+          </button>
+        </nav>
+      }
+    }
+  </div>
+</section>

@@ -1,0 +1,161 @@
+<section class="form-page">
+  <div class="container form-wrap">
+    <div class="form-header">
+      <a [routerLink]="rotaRetorno()" class="back-link">← Voltar para minhas obras</a>
+      <h1>{{ isEdit() ? 'Editar Obra' : 'Publicar Nova Obra' }}</h1>
+      <p>
+        {{
+          isEdit()
+            ? 'Atualize as informações, visibilidade e galeria de imagens do livro.'
+            : 'Preencha os dados da obra e envie pelo menos 3 imagens para publicação.'
+        }}
+      </p>
+    </div>
+
+    @if (carregando()) {
+      <div class="state-box">Carregando dados da obra...</div>
+    } @else if (erroCarregamento()) {
+      <div class="state-box state-box--error">
+        <p>{{ erroCarregamento() }}</p>
+        <a [routerLink]="rotaRetorno()" class="btn-secondary">Voltar</a>
+      </div>
+    } @else {
+      <form class="book-form" (ngSubmit)="submeter()" novalidate>
+        <div class="form-field">
+          <div class="field-top">
+            <label for="livro-nome">Nome do livro *</label>
+            <span class="char-count">{{ nome().length }} / 200</span>
+          </div>
+          <input
+            id="livro-nome"
+            type="text"
+            name="nome"
+            [ngModel]="nome()"
+            (ngModelChange)="nome.set($event)"
+            maxlength="200"
+            required
+            placeholder="Ex.: Memórias Póstumas de Brás Cubas"
+          />
+        </div>
+
+        <div class="form-field">
+          <div class="field-top">
+            <label for="livro-descricao">Descrição / Sinopse *</label>
+            <span class="char-count">{{ descricao().length }} / 5000</span>
+          </div>
+          <textarea
+            id="livro-descricao"
+            name="descricao"
+            rows="6"
+            [ngModel]="descricao()"
+            (ngModelChange)="descricao.set($event)"
+            maxlength="5000"
+            required
+            placeholder="Descreva a sinopse, temática e detalhes da obra..."
+          ></textarea>
+        </div>
+
+        <label class="toggle-field">
+          <input
+            type="checkbox"
+            name="disponivel"
+            [ngModel]="disponivel()"
+            (ngModelChange)="disponivel.set($event)"
+          />
+          <span class="toggle-field__copy">
+            <strong>Disponível no catálogo público</strong>
+            <small>Quando desmarcado, a obra fica oculta para leitores no catálogo público.</small>
+          </span>
+        </label>
+
+        <section class="gallery-manager" aria-labelledby="gallery-title">
+          <div class="gallery-manager__head">
+            <div>
+              <h2 id="gallery-title">Galeria de Imagens *</h2>
+              <p>A imagem #1 será usada como capa principal no catálogo.</p>
+            </div>
+            <span class="min-badge" [class.is-valid]="imagensValidas()">
+              {{ imagens().length }} / 3 imagens mínimas
+            </span>
+          </div>
+
+          <label class="upload-box" [class.is-uploading]="enviandoImagens()">
+            <input
+              type="file"
+              accept=".jpg,.jpeg,.png,.webp"
+              multiple
+              [disabled]="enviandoImagens()"
+              (change)="onArquivosSelecionados($event)"
+            />
+            @if (enviandoImagens()) {
+              <span>Enviando imagens...</span>
+            } @else {
+              <strong>+ Selecionar imagens</strong>
+              <small>Formatos aceitos: JPG, JPEG, PNG ou WEBP</small>
+            }
+          </label>
+
+          @if (erroUpload()) {
+            <p class="field-error" role="alert">{{ erroUpload() }}</p>
+          }
+
+          @if (imagens().length > 0) {
+            <div class="gallery-grid">
+              @for (img of imagens(); track img.Caminho + '-' + $index; let idx = $index) {
+                <article class="gallery-item">
+                  <div class="gallery-item__preview">
+                    <img
+                      [src]="livroService.resolveImageUrl(img.Caminho)"
+                      [alt]="'Imagem ' + (idx + 1)"
+                    />
+                    <span class="order-badge">#{{ img.Ordem }}</span>
+                  </div>
+
+                  <div class="gallery-item__actions">
+                    <button
+                      type="button"
+                      class="icon-btn"
+                      [disabled]="idx === 0"
+                      (click)="moverImagem(idx, -1)"
+                      aria-label="Mover imagem para cima"
+                    >
+                      ↑
+                    </button>
+                    <button
+                      type="button"
+                      class="icon-btn"
+                      [disabled]="idx === imagens().length - 1"
+                      (click)="moverImagem(idx, 1)"
+                      aria-label="Mover imagem para baixo"
+                    >
+                      ↓
+                    </button>
+                    <button
+                      type="button"
+                      class="icon-btn icon-btn--danger"
+                      (click)="removerImagem(idx)"
+                      aria-label="Remover imagem"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </section>
+
+        @if (erroSubmit()) {
+          <div class="submit-error" role="alert">{{ erroSubmit() }}</div>
+        }
+
+        <div class="form-actions">
+          <a [routerLink]="rotaRetorno()" class="btn-secondary">Cancelar</a>
+          <button type="submit" class="btn-primary" [disabled]="salvando() || enviandoImagens()">
+            {{ salvando() ? 'Salvando...' : isEdit() ? 'Salvar Alterações' : 'Publicar Livro' }}
+          </button>
+        </div>
+      </form>
+    }
+  </div>
+</section>
