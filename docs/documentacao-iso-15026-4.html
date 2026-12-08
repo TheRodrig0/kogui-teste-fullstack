@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Documentação da API e do Portal — Plataforma Estante (ISO/IEC/IEEE 15026-4:2021)</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 22mm 20mm 22mm 20mm;
+      @top-left {
+        content: "Plataforma Estante — Documentação da API e do Portal";
+        font-family: Cambria, Georgia, 'Times New Roman', serif;
+        font-size: 8.5pt;
+        color: #444444;
+      }
+      @top-right {
+        content: "DOC-EST-15026-01 · ISO/IEC/IEEE 15026-4:2021";
+        font-family: Cambria, Georgia, 'Times New Roman', serif;
+        font-size: 8.5pt;
+        font-weight: 700;
+        color: #111111;
+      }
+      @bottom-left {
+        content: "Repositório: TheRodrig0/kogui-teste-fullstack (commit 93242f9)";
+        font-family: Cambria, Georgia, 'Times New Roman', serif;
+        font-size: 8.5pt;
+        color: #444444;
+      }
+      @bottom-right {
+        content: "Página " counter(page) " de " counter(pages);
+        font-family: Cambria, Georgia, 'Times New Roman', serif;
+        font-size: 8.5pt;
+        color: #111111;
+      }
+    }
+
+    @page :first {
+      margin: 0;
+      @top-left { content: none; }
+      @top-right { content: none; }
+      @bottom-left { content: none; }
+      @bottom-right { content: none; }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Cambria, Georgia, 'Times New Roman', serif;
+      font-size: 10pt;
+      line-height: 1.48;
+      color: #111111;
+      background: #ffffff;
+    }
+
+    /* Capa no padrão editorial ISO House Style (A4, branco, Cambria, P&B) */
+    .cover {
+      height: 100vh;
+      width: 100%;
+      padding: 24mm 22mm 22mm 22mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #ffffff;
+      color: #111111;
+      page-break-after: always;
+    }
+
+    .cover__top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1.5pt solid #000000;
+      padding-bottom: 8px;
+    }
+
+    .cover__org {
+      font-size: 10pt;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #000000;
+    }
+
+    .cover__org-sub {
+      font-size: 9pt;
+      font-weight: 400;
+      color: #444444;
+      margin-top: 2px;
+    }
+
+    .cover__doc-id {
+      text-align: right;
+      color: #000000;
+    }
+
+    .cover__std {
+      font-weight: 700;
+      font-size: 10.5pt;
+    }
+
+    .cover__doc-code {
+      font-size: 8.5pt;
+      color: #444444;
+      margin-top: 2px;
+    }
+
+    .cover__main {
+      margin: 24mm 0 auto 0;
+    }
+
+    .cover__kicker {
+      color: #333333;
+      font-size: 9.5pt;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .cover__title {
+      font-size: 22pt;
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 0 0 10px 0;
+      color: #000000;
+    }
+
+    .cover__rule {
+      width: 100%;
+      height: 0.75pt;
+      background: #000000;
+      margin: 14px 0 16px 0;
+    }
+
+    .cover__subtitle {
+      font-size: 10.5pt;
+      line-height: 1.52;
+      color: #222222;
+      margin: 0 0 26px 0;
+      text-align: justify;
+    }
+
+    .cover__meta-title {
+      font-size: 9pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #000000;
+      margin-bottom: 6px;
+    }
+
+    .cover__meta {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: 1.5pt solid #000000;
+      border-bottom: 1.5pt solid #000000;
+      font-size: 9.2pt;
+    }
+
+    .cover__meta th,
+    .cover__meta td {
+      padding: 7px 10px;
+      text-align: left;
+      border-top: 0.5pt solid #999999;
+      border-bottom: 0.5pt solid #999999;
+    }
+
+    .cover__meta th {
+      width: 30%;
+      color: #000000;
+      font-weight: 700;
+      background: #f5f5f5;
+    }
+
+    .cover__meta td {
+      color: #111111;
+      background: #ffffff;
+    }
+
+    .cover__footer {
+      border-top: 0.75pt solid #000000;
+      padding-top: 8px;
+      font-size: 8.5pt;
+      color: #333333;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 13.5pt;
+      font-weight: 700;
+      color: #000000;
+      border-bottom: 1pt solid #000000;
+      padding-bottom: 4px;
+      margin: 18px 0 10px 0;
+      page-break-after: avoid;
+    }
+
+    h1 .sec-num {
+      color: #000000;
+      margin-right: 6px;
+    }
+
+    h2 {
+      font-size: 11pt;
+      font-weight: 700;
+      color: #000000;
+      margin: 13px 0 6px 0;
+      page-break-after: avoid;
+    }
+
+    h3 {
+      font-size: 10pt;
+      font-weight: 700;
+      color: #111111;
+      margin: 10px 0 4px 0;
+      page-break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 8px 0;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin: 4px 0 10px 0;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 4px;
+    }
+
+    code {
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 8.5pt;
+      background: #f3f3f3;
+      color: #111111;
+      padding: 0.5px 3.5px;
+      border: 0.5pt solid #dddddd;
+      border-radius: 2px;
+    }
+
+    pre {
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 8.2pt;
+      line-height: 1.42;
+      background: #f8f8f8;
+      color: #111111;
+      border: 0.75pt solid #bbbbbb;
+      padding: 9px 11px;
+      margin: 6px 0 10px 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      break-inside: avoid;
+    }
+
+    pre code {
+      background: transparent;
+      border: none;
+      color: inherit;
+      padding: 0;
+    }
+
+    table.doc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px 0;
+      font-size: 8.6pt;
+      line-height: 1.38;
+      border-top: 1.25pt solid #000000;
+      border-bottom: 1.25pt solid #000000;
+    }
+
+    table.doc-table thead {
+      display: table-header-group;
+    }
+
+    table.doc-table tr {
+      break-inside: avoid;
+    }
+
+    table.doc-table th {
+      background: #f2f2f2;
+      color: #000000;
+      font-weight: 700;
+      text-align: left;
+      padding: 6px 7px;
+      border: 0.5pt solid #888888;
+      border-bottom: 1pt solid #000000;
+    }
+
+    table.doc-table td {
+      padding: 5.5px 7px;
+      border: 0.5pt solid #bbbbbb;
+      vertical-align: top;
+      color: #111111;
+    }
+
+    table.doc-table tbody tr:nth-child(even) {
+      background: #fafafa;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 1px 5px;
+      border: 0.6pt solid #444444;
+      border-radius: 2px;
+      font-size: 7.6pt;
+      font-weight: 700;
+      background: #ffffff;
+      color: #111111;
+      white-space: nowrap;
+    }
+
+    .tag-ok { background: #f2f2f2; border-color: #222222; color: #000000; }
+    .tag-warn { background: #ffffff; border-color: #000000; color: #000000; }
+    .tag-info { background: #fafafa; border-color: #666666; color: #222222; }
+    .tag-get, .tag-post, .tag-put, .tag-patch, .tag-del, .tag-method {
+      font-family: Consolas, 'Courier New', monospace;
+      background: #f2f2f2;
+      border-color: #333333;
+      color: #000000;
+    }
+
+    .callout {
+      border: 0.75pt solid #888888;
+      border-left: 2.5pt solid #000000;
+      background: #fafafa;
+      padding: 8px 11px;
+      margin: 8px 0 12px 0;
+      break-inside: avoid;
+      font-size: 9pt;
+    }
+
+    .callout--neutral,
+    .callout--warn {
+      border-left-color: #000000;
+      background: #fafafa;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 10px 0 14px 0;
+      break-inside: avoid;
+    }
+
+    .kpi-card {
+      border: 0.75pt solid #888888;
+      border-top: 2pt solid #000000;
+      padding: 8px 10px;
+      background: #ffffff;
+    }
+
+    .kpi-card__val {
+      font-size: 14pt;
+      font-weight: 700;
+      color: #000000;
+      line-height: 1.15;
+    }
+
+    .kpi-card__lbl {
+      font-size: 8pt;
+      color: #333333;
+      margin-top: 3px;
+    }
+
+    .diagram-box {
+      border: 0.75pt solid #888888;
+      padding: 10px;
+      background: #ffffff;
+      margin: 8px 0 12px 0;
+      text-align: center;
+      break-inside: avoid;
+    }
+
+    .diagram-caption {
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #111111;
+      margin-top: 6px;
+    }
+
+    .page-break {
+      page-break-before: always;
+    }
+
+    .toc {
+      background: #ffffff;
+      border-top: 1pt solid #000000;
+      border-bottom: 1pt solid #000000;
+      padding: 10px 4px;
+      margin: 4px 0 14px 0;
+      break-inside: avoid;
+    }
+
+    .toc h2 {
+      margin-top: 0;
+      font-size: 11pt;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .toc ol {
+      margin: 4px 0 0 0;
+      columns: 2;
+      column-gap: 24px;
+      font-size: 9.2pt;
+    }
+
+    .toc li {
+      margin-bottom: 4px;
+    }
+
+    .small-note {
+      font-size: 8.4pt;
+      color: #333333;
+      font-style: italic;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ==================== CAPA ==================== -->
+  <section class="cover">
+    <div class="cover__top">
+      <div>
+        <div class="cover__org">Plataforma Estante</div>
+        <div class="cover__org-sub">Plataforma de Publicação de Livros — Documentação Técnica</div>
+      </div>
+
+      <div class="cover__doc-id">
+        <div class="cover__std">ISO/IEC/IEEE 15026-4:2021</div>
+        <div class="cover__doc-code">DOC-EST-15026-01 · Edição 1.0 · 2026-12-08</div>
+      </div>
+    </div>
+
+    <div class="cover__main">
+      <div class="cover__kicker">Engenharia de Sistemas e Software — Garantia no Ciclo de Vida</div>
+      <h1 class="cover__title" style="border:none; padding:0; margin:0;">
+        Documentação Técnica da API REST e do Portal Web
+      </h1>
+      <div class="cover__rule"></div>
+      <p class="cover__subtitle">
+        Especificação arquitetural, catálogo de contratos REST, documentação do portal Angular, análise de riscos,
+        caso de garantia (<em>Assurance Case</em>) e evidências objetivas de verificação estruturadas em
+        conformidade adaptada (<em>tailoring</em>) à norma <strong>ISO/IEC/IEEE 15026-4:2021</strong>
+        (<em>Systems and software engineering — Systems and software assurance — Part 4: Assurance in the life
+          cycle</em>).
+      </p>
+
+      <div class="cover__meta-title">Identificação e Controle Documental</div>
+      <table class="cover__meta">
+        <tr>
+          <th>Sistema de Interesse</th>
+          <td>Plataforma <strong>Estante</strong> — API REST (FastAPI / SQLAlchemy), Portal Web (Angular 22) e
+            PostgreSQL 16</td>
+        </tr>
+        <tr>
+          <th>Código / Versão</th>
+          <td><code>DOC-EST-15026-01</code> · Documento v1.0 · API v1.0.0</td>
+        </tr>
+        <tr>
+          <th>Repositório / Baseline</th>
+          <td><code>TheRodrig0/kogui-teste-fullstack</code> · Commit <code>93242f9</code></td>
+        </tr>
+        <tr>
+          <th>Data de Emissão</th>
+          <td>08/12/2026</td>
+        </tr>
+        <tr>
+          <th>Referencial Normativo</th>
+          <td>ISO/IEC/IEEE 15026-4:2021 (com apoio conceitual em ISO/IEC/IEEE 15026-1, 15026-2, 15288 e 12207)</td>
+        </tr>
+        <tr>
+          <th>Resumo da Verificação</th>
+          <td>19 endpoints REST · 9 rotas SPA · <strong>157/157 testes automatizados aprovados</strong> (88 Pytest + 69
+            Vitest)</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="cover__footer">
+      <span>Diferencial D3 — Teste Desenvolvedor FullStack (Kogui)</span>
+      <span>Classificação: Documentação Técnica Pública · 10 Páginas</span>
+    </div>
+  </section>
+
+  <!-- ==================== SUMÁRIO & CONTROLE ==================== -->
+  <div class="toc">
+    <h2>Sumário</h2>
+    <ol>
+      <li>Escopo, Contexto e Declaração de Tailoring</li>
+      <li>Visão de Processos no Ciclo de Vida (15026-4)</li>
+      <li>Arquitetura do Sistema e Modelo de Dados</li>
+      <li>Documentação da API REST (FastAPI)</li>
+      <li>Documentação do Portal Web (Angular)</li>
+      <li>Análise de Riscos e Controles de Segurança</li>
+      <li>Caso de Garantia e Matriz de Rastreabilidade</li>
+      <li>Verificação, Validação e Evidências Executadas</li>
+      <li>Implantação, Operação e Reprodutibilidade</li>
+    </ol>
+  </div>
+
+  <!-- ==================== SEÇÃO 1 ==================== -->
+  <h1><span class="sec-num">1.</span> Escopo, Contexto e Declaração de Tailoring</h1>
+
+  <h2>1.1 Sistema de Interesse e Partes Interessadas (Cláusula 1)</h2>
+  <p>
+    Este documento estabelece a documentação técnica da API e do Portal da plataforma web <strong>Estante</strong>,
+    projetada para publicação, descoberta, favoritagem e administração de livros. O sistema é composto por dois
+    subsistemas desacoplados — Back-End (<code>backend/</code>, Python + FastAPI + SQLAlchemy 2.0) e Front-End
+    (<code>frontend/</code>, Angular 22 + TypeScript) — integrados a um banco relacional PostgreSQL 16 containerizado
+    com armazenamento dedicado de imagens em <code>/app/uploads</code>.
+  </p>
+
+  <table class="doc-table">
+    <thead>
+      <tr>
+        <th style="width:16%;">Perfil</th>
+        <th style="width:22%;">Origem / Cadastro</th>
+        <th style="width:62%;">Responsabilidades e Limites de Acesso</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Visitante</strong></td>
+        <td>Não persistido (anônimo)</td>
+        <td>Consulta listagem pública de livros com <code>Disponivel = True</code>, detalhes de livros disponíveis e
+          sugestões de busca com autocomplete por título e autor.</td>
+      </tr>
+      <tr>
+        <td><strong>LEITOR</strong></td>
+        <td>Autocadastro público (<code>POST /auth/register</code>)</td>
+        <td>Todas as permissões de Visitante, além de favoritar/desfavoritar livros disponíveis e consultar sua lista
+          paginada de favoritos.</td>
+      </tr>
+      <tr>
+        <td><strong>ESCRITOR</strong></td>
+        <td>Cadastrado pelo BackOffice (<code>POST /backoffice/escritores</code>)</td>
+        <td>Publica novos livros (mín. 3 e máx. 5 imagens), lista exclusivamente as próprias obras (inclusive
+          indisponíveis), edita e alterna visibilidade apenas dos próprios livros.</td>
+      </tr>
+      <tr>
+        <td><strong>BACKOFFICE</strong></td>
+        <td>Seed administrativo idempotente na inicialização</td>
+        <td>Cadastra, lista e ativa/desativa escritores; visualiza todas as publicações (disponíveis ou não) e
+          edita/alterna visibilidade de qualquer livro.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>1.2 Alinhamento Normativo e Tailoring (Cláusulas 2, 4 e 5)</h2>
+  <p>
+    A norma <strong>ISO/IEC/IEEE 15026-4:2021</strong> fornece diretrizes e recomendações para atingir e demonstrar
+    a garantia (<em>assurance</em>) de afirmações críticas (<em>assurance claims</em>) sobre um sistema de interesse
+    ao longo de seu ciclo de vida, operando sobre as visões de processos de <strong>sistema</strong>
+    (Cláusula 6, sobre ISO/IEC/IEEE 15288) e de <strong>software</strong> (Cláusula 7, sobre ISO/IEC/IEEE 12207),
+    com terminologia da ISO/IEC/IEEE 15026-1 e estrutura de <em>Assurance Case</em> (Afirmação → Argumento → Evidência)
+    da ISO/IEC/IEEE 15026-2.
+  </p>
+  <div class="callout callout--neutral">
+    <strong>Declaração de Tailoring (Cláusulas 4 e 5.3 — Uso para Desenvolvimento):</strong>
+    Em conformidade com o princípio de <em>tailoring</em> da norma, os processos foram adaptados à escala e ao
+    perfil de risco de uma aplicação web fullstack:
+    <ul>
+      <li><strong>Incluídos:</strong> Definição de requisitos e critérios de garantia; arquitetura e modelagem de dados;
+        implementação segura (API e Portal); análise de riscos; verificação automatizada com evidências reproduzíveis;
+        transição/operação containerizada.</li>
+      <li><strong>Adaptados / Fora de Escopo:</strong> Contratos formais entre adquirente e fornecedor externo
+        (substituídos pela especificação funcional do desafio Kogui como acordo de referência), auditoria regulatória de
+        terceiros, descarte físico de hardware e processos organizacionais multi-equipe.</li>
+    </ul>
+  </div>
+
+  <h2>1.3 Afirmações de Garantia de Topo (Top-Level Assurance Claims — Cláusula 5.2)</h2>
+  <table class="doc-table">
+    <thead>
+      <tr>
+        <th style="width:10%;">ID</th>
+        <th style="width:28%;">Propriedade Garantida</th>
+        <th style="width:62%;">Afirmação (Assurance Claim)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>AC01</strong></td>
+        <td>Integridade de Domínio no Back-End</td>
+        <td>Todas as regras de negócio (mín. 3 e máx. 5 imagens, unicidade de login/e-mail, visibilidade de livros) são
+          aplicadas no Back-End, independentemente do cliente.</td>
+      </tr>
+      <tr>
+        <td><strong>AC02</strong></td>
+        <td>Controle de Acesso (RBAC e Autoria)</td>
+        <td>Cada endpoint protegido exige autenticação JWT válida, valida o perfil autorizado e restringe alteração de
+          obras ao escritor autor ou ao BackOffice.</td>
+      </tr>
+      <tr>
+        <td><strong>AC03</strong></td>
+        <td>Proteção de Credenciais e Dados</td>
+        <td>Senhas são armazenadas exclusivamente com hash <code>bcrypt</code> (limite 72 bytes UTF-8), tokens usam JWT
+          assinado (<code>HS256</code>) com expiração, <code>SenhaHash</code> nunca é serializado e erros
+          <code>422</code> suprimem o campo <code>input</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>AC04</strong></td>
+        <td>Segurança de Upload e Arquivos</td>
+        <td>Uploads aceitam apenas <code>.jpg/.jpeg/.png/.webp</code> até 2 MB, verificados por MIME type e <em>magic
+            bytes</em>, salvos com nome UUID e com limpeza segura de arquivos órfãos sem risco de <em>path
+            traversal</em>.</td>
+      </tr>
+      <tr>
+        <td><strong>AC05</strong></td>
+        <td>Usabilidade e Proteção no Portal</td>
+        <td>O Portal aplica proteção de rotas por perfil (<code>roleGuard</code>), renovação/limpeza de sessão em
+          <code>401</code> (<code>authInterceptor</code>), busca com autocomplete balanceado e interface responsiva.
+        </td>
+      </tr>
+      <tr>
+        <td><strong>AC06</strong></td>
+        <td>Operabilidade e Reprodutibilidade</td>
+        <td>A API e o PostgreSQL executam em containers isolados (usuário não-root <code>app</code>), com configuração
+          externalizada em variáveis de ambiente, seed idempotente e <em>healthchecks</em> ativos.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ==================== SEÇÃO 2 ==================== -->
+  <h1 class="page-break"><span class="sec-num">2.</span> Visão de Processos no Ciclo de Vida (Cláusulas 6 e 7)</h1>
+  <p>
+    A tabela abaixo mapeia os quatro grupos de processos do ciclo de vida previstos nas visões de Garantia de Sistema
+    (Cláusula 6 / ISO/IEC/IEEE 15288) e de Software (Cláusula 7 / ISO/IEC/IEEE 12207) para os artefatos concretos
+    mantidos neste repositório.
+  </p>
+
+  <table class="doc-table">
+    <thead>
+      <tr>
+        <th style="width:22%;">Grupo de Processos</th>
+        <th style="width:26%;">Processos Aplicados (Tailored)</th>
+        <th style="width:52%;">Artefatos e Mecanismos no Repositório</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Agreement Processes</strong></td>
+        <td>Acordo de escopo e critérios de aceite</td>
+        <td>Requisitos funcionais (<code>RF01–RF05</code>), regras de segurança, modelo UML de referência e diferenciais
+          (<code>D1–D3</code>) formalizados como baseline de verificação.</td>
+      </tr>
+      <tr>
+        <td><strong>Organizational Project-Enabling Processes</strong></td>
+        <td>Infraestrutura, padrões de código e qualidade</td>
+        <td>Separação <code>backend/</code> e <code>frontend/</code>; configuração de análise estática em
+          <code>sonar-project.properties</code>; proteção de segredos via <code>.gitignore</code> e template unificado
+          <code>.env.example</code> na raiz.</td>
+      </tr>
+      <tr>
+        <td><strong>Technical Management Processes</strong></td>
+        <td>Gestão de configuração, riscos e medição</td>
+        <td>Controle de versão Git (baseline <code>93242f9</code>); registro de riscos e mitigações (Seção 6); medição
+          objetiva por 157 testes automatizados (Seção 8).</td>
+      </tr>
+      <tr>
+        <td><strong>Technical Processes</strong></td>
+        <td>Requisitos, Arquitetura, Implementação, Verificação, Validação e Operação</td>
+        <td>Camadas <code>models/schemas/services/routers/errors</code> (FastAPI); <code>core/features/shared</code>
+          (Angular); <code>backend/tests/integration/</code> (Pytest); <code>frontend/src/**/*.spec.ts</code> (Vitest);
+          <code>Dockerfile</code> e <code>docker-compose.yml</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ==================== SEÇÃO 3 ==================== -->
+  <h1><span class="sec-num">3.</span> Arquitetura do Sistema e Modelo de Dados</h1>
+
+  <h2>3.1 Arquitetura em Camadas</h2>
+  <p>
+    O sistema adota arquitetura cliente-servidor desacoplada. Toda regra de negócio, validação estrutural,
+    autenticação e controle de acesso reside no Back-End. O Front-End atua como camada de apresentação e experiência
+    do usuário, consumindo a API REST via <code>HttpClient</code> com <code>authInterceptor</code>.
+  </p>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 760 200" width="100%" height="185" xmlns="http://www.w3.org/2000/svg" font-family="Cambria, Georgia, Times New Roman, serif">
+      <rect x="10" y="25" width="195" height="145" rx="3" fill="#fafafa" stroke="#111111" stroke-width="1.2"/>
+      <text x="107" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">Portal Web (Front-End)</text>
+      <text x="107" y="64" text-anchor="middle" font-size="9" fill="#333333">Angular 22 · TypeScript · Signals</text>
+      <rect x="24" y="76" width="167" height="22" rx="2" fill="#ffffff" stroke="#777777"/>
+      <text x="107" y="91" text-anchor="middle" font-size="8.5" fill="#111111">Features (Lazy Routes + UI)</text>
+      <rect x="24" y="104" width="167" height="22" rx="2" fill="#ffffff" stroke="#777777"/>
+      <text x="107" y="119" text-anchor="middle" font-size="8.5" fill="#111111">roleGuard + authInterceptor</text>
+      <rect x="24" y="132" width="167" height="22" rx="2" fill="#ffffff" stroke="#777777"/>
+      <text x="107" y="147" text-anchor="middle" font-size="8.5" fill="#111111">Services (Auth, Livro, Fav, BO)</text>
+
+      <line x1="205" y1="97" x2="262" y2="97" stroke="#000000" stroke-width="1.2"/>
+      <polygon points="262,93 270,97 262,101" fill="#000000"/>
+      <text x="235" y="88" text-anchor="middle" font-size="8" font-weight="700" fill="#000000">HTTP / JSON</text>
+      <text x="235" y="112" text-anchor="middle" font-size="7.8" fill="#333333">Bearer JWT</text>
+
+      <rect x="272" y="15" width="245" height="165" rx="3" fill="#f5f5f5" stroke="#000000" stroke-width="1.4"/>
+      <text x="394" y="36" text-anchor="middle" font-size="11" font-weight="700" fill="#000000">API REST (Container api:8000)</text>
+      <text x="394" y="51" text-anchor="middle" font-size="8.8" fill="#333333">Python 3.12 · FastAPI · Uvicorn · Non-root</text>
+      <rect x="286" y="62" width="217" height="22" rx="2" fill="#ffffff" stroke="#777777"/>
+      <text x="394" y="77" text-anchor="middle" font-size="8.5" fill="#111111">Routers + CORS + Exception Handlers</text>
+      <rect x="286" y="90" width="217" height="22" rx="2" fill="#ffffff" stroke="#777777"/>
+      <text x="394" y="105" text-anchor="middle" font-size="8.5" fill="#111111">Security (PyJWT HS256 + bcrypt + RBAC)</text>
+      <rect x="286" y="118" width="217" height="22" rx="2" fill="#ffffff" stroke="#777777"/>
+      <text x="394" y="133" text-anchor="middle" font-size="8.5" fill="#111111">Schemas (Pydantic v2) + Services</text>
+      <rect x="286" y="146" width="217" height="22" rx="2" fill="#ffffff" stroke="#777777"/>
+      <text x="394" y="161" text-anchor="middle" font-size="8.5" fill="#111111">Models ORM (SQLAlchemy 2.0) + Seeds</text>
+
+      <line x1="517" y1="68" x2="572" y2="68" stroke="#000000" stroke-width="1.2"/>
+      <polygon points="572,64 580,68 572,72" fill="#000000"/>
+      <text x="546" y="60" text-anchor="middle" font-size="8" fill="#333333">psycopg3</text>
+
+      <rect x="582" y="25" width="168" height="72" rx="3" fill="#fafafa" stroke="#111111" stroke-width="1.2"/>
+      <text x="666" y="48" text-anchor="middle" font-size="10.5" font-weight="700" fill="#000000">PostgreSQL 16 Alpine</text>
+      <text x="666" y="64" text-anchor="middle" font-size="8.5" fill="#333333">Container db (127.0.0.1:5432)</text>
+      <text x="666" y="80" text-anchor="middle" font-size="8" fill="#111111">Volume: postgres_data</text>
+
+      <line x1="517" y1="140" x2="572" y2="140" stroke="#000000" stroke-width="1.2"/>
+      <polygon points="572,136 580,140 572,144" fill="#000000"/>
+      <text x="546" y="132" text-anchor="middle" font-size="8" fill="#333333">/uploads</text>
+
+      <rect x="582" y="110" width="168" height="62" rx="3" fill="#fafafa" stroke="#111111" stroke-width="1.2"/>
+      <text x="666" y="132" text-anchor="middle" font-size="10.5" font-weight="700" fill="#000000">Volume de Imagens</text>
+      <text x="666" y="148" text-anchor="middle" font-size="8.5" fill="#333333">StaticFiles (/app/uploads)</text>
+      <text x="666" y="162" text-anchor="middle" font-size="8" fill="#111111">Volume: uploads_data</text>
+    </svg>
+    <div class="diagram-caption">Figura 1 — Arquitetura lógica e de implantação da Plataforma Estante (Docker Compose + Angular)</div>
+  </div>
+
+  <h2>3.2 Modelo de Dados e Integridade Referencial</h2>
+  <p>
+    O esquema relacional preserva integralmente a convenção UML do projeto (entidades e atributos em
+    <code>PascalCase</code>; chaves no padrão <code>ID + Entidade</code>), com tabelas criadas automaticamente por
+    <code>Base.metadata.create_all</code> no <em>lifespan</em> da API (<code>backend/src/database.py</code>).
+  </p>
+
+  <table class="doc-table">
+    <thead>
+      <tr>
+        <th style="width:16%;">Entidade / Tabela</th>
+        <th style="width:42%;">Atributos e Restrições</th>
+        <th style="width:42%;">Relacionamentos e Regras Estruturais</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>Usuario</code><br /><span class="small-note">models/usuario.py</span></td>
+        <td><code>IDUsuario</code> (PK, AI), <code>Nome</code> (150), <code>Email</code> (255, UK, idx),
+          <code>Login</code> (80, UK, idx), <code>SenhaHash</code> (255), <code>Perfil</code> (Enum
+          <code>PerfilUsuario</code>), <code>Ativo</code> (bool, default True), <code>CriadoEm</code> (UTC).</td>
+        <td><code>1 → 0..*</code> com <code>Livro</code>; <code>1 → 0..*</code> com <code>Favorito</code>
+          (<code>cascade="all, delete-orphan"</code>). Login e Email são normalizados em minúsculas antes da
+          persistência.</td>
+      </tr>
+      <tr>
+        <td><code>Livro</code><br /><span class="small-note">models/livro.py</span></td>
+        <td><code>IDLivro</code> (PK, AI), <code>Nome</code> (200, idx), <code>Descricao</code> (Text),
+          <code>Disponivel</code> (bool, default True), <code>IDUsuario</code> (FK <code>RESTRICT</code>, idx),
+          <code>CriadoEm</code> (UTC), <code>AtualizadoEm</code> (UTC, onupdate).</td>
+        <td><code>IDUsuario</code> referencia o escritor autor (<code>ondelete="RESTRICT"</code> impede exclusão
+          acidental de autor com obras). Composição com <code>ImagemLivro</code> ordenada por <code>Ordem</code>.</td>
+      </tr>
+      <tr>
+        <td><code>ImagemLivro</code><br /><span class="small-note">models/imagem_livro.py</span></td>
+        <td><code>IDImagemLivro</code> (PK, AI), <code>IDLivro</code> (FK <code>CASCADE</code>, idx),
+          <code>Caminho</code> (500), <code>Ordem</code> (int).</td>
+        <td>Composição de <code>Livro</code> (<code>3..5</code> imagens validadas no schema <code>_LivroBase</code>, sem
+          <code>Ordem</code> nem <code>Caminho</code> duplicados).</td>
+      </tr>
+      <tr>
+        <td><code>Favorito</code><br /><span class="small-note">models/favorito.py</span></td>
+        <td><code>IDUsuario</code> (PK, FK <code>CASCADE</code>), <code>IDLivro</code> (PK, FK <code>CASCADE</code>),
+          <code>CriadoEm</code> (UTC).</td>
+        <td>Chave primária composta <code>(IDUsuario, IDLivro)</code> garante unicidade no banco, além de verificação
+          prévia em <code>favorito_service.py</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p class="small-note">
+    <strong>Extensões documentadas sobre o UML base:</strong> (i) endpoint administrativo
+    <code>PATCH /backoffice/escritores/{id_usuario}/status</code>
+    utilizando o atributo <code>Usuario.Ativo</code> já previsto no UML para desativar/reativar escritores; (ii) limite
+    superior de 5 imagens por livro
+    em <code>_LivroBase</code> (mantendo o mínimo obrigatório de 3); (iii) remoção automática de arquivos órfãos em
+    <code>/uploads/</code> ao editar imagens de um livro;
+    (iv) script opcional de seed de demonstração (<code>python -m src.seeds.demo</code>).
+  </p>
+
+  <!-- ==================== SEÇÃO 4 ==================== -->
+  <h1 class="page-break"><span class="sec-num">4.</span> Documentação da API REST (FastAPI)</h1>
+
+  <h2>4.1 Convenções, OpenAPI e Padrão de Erros</h2>
+  <ul>
+    <li><strong>Especificação viva:</strong> Swagger UI disponível em <code>GET /docs</code> e contrato OpenAPI JSON em
+      <code>GET /openapi.json</code> (gerados pelo FastAPI v1.0.0).</li>
+    <li><strong>Autenticação:</strong> Header <code>Authorization: Bearer &lt;jwt&gt;</code>; algoritmo
+      <code>HS256</code>, expiração padrão de <code>60</code> minutos (<code>JWT_EXPIRE_MINUTES</code>), claims
+      <code>sub</code>, <code>perfil</code>, <code>iat</code> e <code>exp</code>.</li>
+    <li><strong>Paginação:</strong> Parâmetros <code>page</code> (<code>&gt;= 1</code>, padrão <code>1</code>) e
+      <code>size</code> (<code>1..50</code>, padrão <code>12</code>), retornando envelope
+      <code>{"items", "total", "page", "size"}</code>.</li>
+    <li><strong>Tratamento padronizado de erros (<code>backend/src/errors/handlers.py</code>):</strong> Todas as falhas
+      (<code>AppError</code>, <code>RequestValidationError</code>, <code>IntegrityError</code>,
+      <code>StarletteHTTPException</code> e <code>Exception</code>) retornam o mesmo contrato JSON:</li>
+  </ul>
+  <pre><code>{
+  "status": 422,
+  "message": "Dados de entrada inválidos.",
+  "details": [
+    { "type": "too_short", "loc": ["body", "Imagens"], "msg": "List should have at least 3 items after validation, not 2" }
+  ]
+}</code></pre>
+  <p class="small-note">
+    Nota de segurança: em erros <code>422</code>, o handler remove explicitamente a chave <code>"input"</code> de cada
+    item de validação para evitar ecoar senhas ou payloads sensíveis nos logs e respostas.
+  </p>
+
+  <h2>4.2 Catálogo Completo de Endpoints (19 rotas)</h2>
+  <table class="doc-table">
+    <thead>
+      <tr>
+        <th style="width:9%;">Método</th>
+        <th style="width:27%;">Rota</th>
+        <th style="width:17%;">Perfis Permitidos</th>
+        <th style="width:11%;">Status OK</th>
+        <th style="width:36%;">Descrição e Regras Principais</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="tag tag-get">GET</span></td>
+        <td><code>/health</code></td>
+        <td>Público</td>
+        <td><code>200</code></td>
+        <td>Verificação de saúde da API (<code>{"status": "ok"}</code>).</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-post">POST</span></td>
+        <td><code>/auth/register</code></td>
+        <td>Público</td>
+        <td><code>201</code></td>
+        <td>Autocadastro de <code>LEITOR</code>. Valida e-mail, senha (6–72 bytes) e unicidade de Login/Email
+          (<code>400</code> duplicado, <code>422</code> inválido).</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-post">POST</span></td>
+        <td><code>/auth/login</code></td>
+        <td>Público</td>
+        <td><code>200</code></td>
+        <td>Autentica Login (case-insensitive) + Senha; bloqueia usuário inativo (<code>401</code>). Retorna
+          <code>TokenResponse</code>.</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-get">GET</span></td>
+        <td><code>/auth/me</code></td>
+        <td>Autenticados</td>
+        <td><code>200</code></td>
+        <td>Retorna <code>UsuarioResponse</code> do dono do token JWT (sem <code>SenhaHash</code>).</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-get">GET</span></td>
+        <td><code>/livros</code></td>
+        <td>Público</td>
+        <td><code>200</code></td>
+        <td>Lista paginada apenas de livros com <code>Disponivel=True</code>. Filtros opcionais: <code>nome</code>,
+          <code>autor</code>, <code>page</code>, <code>size</code> (com escape de coringas LIKE).</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-get">GET</span></td>
+        <td><code>/livros/autocomplete</code></td>
+        <td>Público</td>
+        <td><code>200</code></td>
+        <td>Sugestões balanceadas de títulos e autores disponíveis. Params: <code>q</code> (obrigatório, min 1),
+          <code>limit</code> (1–20, padrão 10), <code>tipo</code> (<code>livro</code>|<code>autor</code>).</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-get">GET</span></td>
+        <td><code>/livros/{id_livro}</code></td>
+        <td>Público*</td>
+        <td><code>200</code></td>
+        <td>Detalhe do livro. Se <code>Disponivel=False</code>, retorna <code>200</code> apenas para escritor dono ou
+          BackOffice; caso contrário <code>404</code>.</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-get">GET</span></td>
+        <td><code>/escritor/livros</code></td>
+        <td><code>ESCRITOR</code></td>
+        <td><code>200</code></td>
+        <td>Listagem paginada exclusiva das obras do escritor autenticado, incluindo indisponíveis.</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-post">POST</span></td>
+        <td><code>/livros</code></td>
+        <td><code>ESCRITOR</code></td>
+        <td><code>201</code></td>
+        <td>Publica livro. Exige <code>Nome</code>, <code>Descricao</code> (máx. 5000) e <code>3..5</code> imagens com
+          padrão <code>/uploads/...</code>, ordens e caminhos únicos.</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-put">PUT</span></td>
+        <td><code>/livros/{id_livro}</code></td>
+        <td><code>ESCRITOR</code> (dono), <code>BACKOFFICE</code></td>
+        <td><code>200</code></td>
+        <td>Edição completa do livro. Outro escritor recebe <code>403</code>. Remove arquivos órfãos não referenciados
+          após commit.</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-patch">PATCH</span></td>
+        <td><code>/livros/{id_livro}/visibilidade</code></td>
+        <td><code>ESCRITOR</code> (dono), <code>BACKOFFICE</code></td>
+        <td><code>200</code></td>
+        <td>Alterna apenas o campo <code>Disponivel</code> (boolean). Outro escritor recebe <code>403</code>.</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-get">GET</span></td>
+        <td><code>/favoritos</code></td>
+        <td><code>LEITOR</code></td>
+        <td><code>200</code></td>
+        <td>Lista paginada de livros favoritados pelo leitor que permaneçam com <code>Disponivel=True</code>.</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-post">POST</span></td>
+        <td><code>/favoritos/{id_livro}</code></td>
+        <td><code>LEITOR</code></td>
+        <td><code>201</code></td>
+        <td>Adiciona favorito (<code>FavoritoResponse</code>). Livro inexistente/indisponível → <code>404</code>; já
+          favoritado → <code>400</code>.</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-del">DELETE</span></td>
+        <td><code>/favoritos/{id_livro}</code></td>
+        <td><code>LEITOR</code></td>
+        <td><code>204</code></td>
+        <td>Remove favorito do leitor. Se não estiver favoritado → <code>404</code>.</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-post">POST</span></td>
+        <td><code>/backoffice/escritores</code></td>
+        <td><code>BACKOFFICE</code></td>
+        <td><code>201</code></td>
+        <td>Cadastra usuário com perfil <code>ESCRITOR</code>. Valida unicidade de Login e Email (<code>400</code>).
+        </td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-get">GET</span></td>
+        <td><code>/backoffice/escritores</code></td>
+        <td><code>BACKOFFICE</code></td>
+        <td><code>200</code></td>
+        <td>Lista paginada de todos os escritores ordenados por <code>Nome</code>.</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-patch">PATCH</span></td>
+        <td><code>/backoffice/escritores/{id_usuario}/status</code></td>
+        <td><code>BACKOFFICE</code></td>
+        <td><code>200</code></td>
+        <td>Ativa ou desativa (<code>Ativo: bool</code>) um escritor. Escritores inativos têm login e JWT bloqueados
+          (<code>401</code>).</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-get">GET</span></td>
+        <td><code>/backoffice/livros</code></td>
+        <td><code>BACKOFFICE</code></td>
+        <td><code>200</code></td>
+        <td>Lista paginada de todas as publicações da plataforma (disponíveis e indisponíveis).</td>
+      </tr>
+      <tr>
+        <td><span class="tag tag-post">POST</span></td>
+        <td><code>/imagens</code></td>
+        <td><code>ESCRITOR</code>, <code>BACKOFFICE</code></td>
+        <td><code>201</code></td>
+        <td>Upload <code>multipart/form-data</code> (campo <code>arquivo</code>). Valida extensão, MIME, tamanho ≤ 2 MB
+          e <em>magic bytes</em>. Retorna <code>{"Caminho": "/uploads/&lt;uuid&gt;.&lt;ext&gt;"}</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="small-note">
+    Além das 19 rotas de API acima, os arquivos enviados em <code>POST /imagens</code> são servidos estaticamente em
+    <code>GET /uploads/{filename}</code> via <code>StaticFiles</code>.
+  </p>
+
+  <h2>4.3 Matriz de Autorização HTTP Verificada por Perfil</h2>
+  <p>
+    A matriz abaixo resume os códigos HTTP exigidos para cada endpoint protegido e validados em
+    <code>backend/tests/integration/test_autorizacao_perfis.py</code> (51 cenários parametrizados cobrindo perfis e
+    visibilidade de livro indisponível), complementados por <code>backend/tests/integration/test_backoffice.py</code>
+    (bloqueio de perfis não-BackOffice em <code>PATCH /backoffice/escritores/{id_usuario}/status</code>) e
+    <code>backend/tests/integration/test_favoritos.py</code> (fluxo completo <code>204</code> de remoção de favorito):
+  </p>
+  <table class="doc-table">
+    <thead>
+      <tr>
+        <th>Endpoint</th>
+        <th>Visitante</th>
+        <th>LEITOR</th>
+        <th>ESCRITOR (dono)</th>
+        <th>Outro ESCRITOR</th>
+        <th>BACKOFFICE</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>GET /auth/me</code></td>
+        <td>401</td>
+        <td>200</td>
+        <td>200</td>
+        <td>200</td>
+        <td>200</td>
+      </tr>
+      <tr>
+        <td><code>GET / POST / DELETE /favoritos...</code></td>
+        <td>401</td>
+        <td>200/201/204</td>
+        <td>403</td>
+        <td>403</td>
+        <td>403</td>
+      </tr>
+      <tr>
+        <td><code>GET /escritor/livros</code> e <code>POST /livros</code></td>
+        <td>401</td>
+        <td>403</td>
+        <td>200/201</td>
+        <td>200/201</td>
+        <td>403</td>
+      </tr>
+      <tr>
+        <td><code>PUT /livros/{id}</code> e <code>PATCH .../visibilidade</code></td>
+        <td>401</td>
+        <td>403</td>
+        <td>200</td>
+        <td><strong>403</strong></td>
+        <td>200</td>
+      </tr>
+      <tr>
+        <td><code>POST /imagens</code></td>
+        <td>401</td>
+        <td>403</td>
+        <td>201</td>
+        <td>201</td>
+        <td>201</td>
+      </tr>
+      <tr>
+        <td><code>/backoffice/*</code> (escritores e livros)</td>
+        <td>401</td>
+        <td>403</td>
+        <td>403</td>
+        <td>403</td>
+        <td>200/201</td>
+      </tr>
+      <tr>
+        <td><code>GET /livros/{id}</code> (quando <code>Disponivel=False</code>)</td>
+        <td>404</td>
+        <td>404</td>
+        <td>200</td>
+        <td><strong>404</strong></td>
+        <td>200</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ==================== SEÇÃO 5 ==================== -->
+  <h1 class="page-break"><span class="sec-num">5.</span> Documentação do Portal Web (Front-End Angular)</h1>
+
+  <h2>5.1 Arquitetura, Estado e Interceptação</h2>
+  <ul>
+    <li><strong>Stack e Organização:</strong> Angular 22.3 (componentes <em>standalone</em> com <em>lazy loading</em>),
+      TypeScript 6, estado reativo via <code>signal</code>/<code>computed</code>/<code>effect</code> e fluxos
+      assíncronos via RxJS (<code>debounceTime</code>, <code>distinctUntilChanged</code>, <code>switchMap</code>,
+      <code>concatMap</code>).</li>
+    <li><strong>Gestão de Sessão (<code>AuthService</code>):</strong> Armazena token e resumo público do usuário em
+      <code>localStorage</code> (<code>estante_access_token</code>, <code>estante_usuario</code>), com recuperação
+      tolerante a JSON corrompido.</li>
+    <li><strong>Interceptor HTTP (<code>authInterceptor</code>):</strong> Injeta
+      <code>Authorization: Bearer &lt;token&gt;</code> apenas em requisições direcionadas a
+      <code>environment.apiUrl</code>. Ao receber <code>HTTP 401</code> fora de <code>/auth/login</code>, encerra a
+      sessão local (<code>auth.logout()</code>) e redireciona para <code>/entrar</code>.</li>
+    <li><strong>Proteção de Rotas (<code>roleGuard</code>):</strong> Usuários não autenticados são redirecionados para
+      <code>/entrar</code>; usuários autenticados sem perfil permitido são redirecionados para <code>/</code>. A barra
+      de navegação (<code>NavbarComponent</code>) adapta dinamicamente os links ao perfil ativo.</li>
+    <li><strong>Responsividade e Acessibilidade:</strong> Design responsivo (desktop, tablet e mobile) com tokens CSS
+      globais em <code>frontend/src/styles.scss</code>, CSS Grid/Flexbox, foco visível (<code>:focus-visible</code>) e
+      classes <code>.sr-only</code>.</li>
+  </ul>
+
+  <h2>5.2 Mapa de Rotas e Funcionalidades do Portal</h2>
+  <table class="doc-table">
+    <thead>
+      <tr>
+        <th style="width:21%;">Rota</th>
+        <th style="width:20%;">Componente</th>
+        <th style="width:17%;">Guarda / Acesso</th>
+        <th style="width:42%;">Funcionalidades e Fluxos Principais</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>/</code></td>
+        <td><code>CatalogoComponent</code></td>
+        <td>Público</td>
+        <td>Vitrine pública com paginação (8 livros/página), filtros por título e autor sincronizados na URL,
+          autocomplete em tempo real, destaque hero e botão de favoritar para <code>LEITOR</code>.</td>
+      </tr>
+      <tr>
+        <td><code>/livros/:id</code></td>
+        <td><code>LivroDetalheComponent</code></td>
+        <td>Público*</td>
+        <td>Galeria interativa das imagens do livro, descrição completa, ação de favoritar (para <code>LEITOR</code>),
+          atalho de edição (para autor ou <code>BACKOFFICE</code>) e carrossel de outras obras do mesmo autor.</td>
+      </tr>
+      <tr>
+        <td><code>/entrar</code></td>
+        <td><code>LoginComponent</code></td>
+        <td>Público</td>
+        <td>Formulário de login para Leitor, Escritor e BackOffice, com redirecionamento conforme perfil e tratamento de
+          erro via <code>extractApiError</code>.</td>
+      </tr>
+      <tr>
+        <td><code>/criar-conta</code></td>
+        <td><code>RegisterComponent</code></td>
+        <td>Público</td>
+        <td>Autocadastro público de usuário <code>LEITOR</code> com validação de campos e retorno claro de mensagens de
+          validação da API.</td>
+      </tr>
+      <tr>
+        <td><code>/favoritos</code></td>
+        <td><code>FavoritosComponent</code></td>
+        <td><code>roleGuard(['LEITOR'])</code></td>
+        <td>Listagem paginada das obras favoritadas pelo leitor autenticado, contagem total e remoção direta dos
+          favoritos.</td>
+      </tr>
+      <tr>
+        <td><code>/escritor/livros</code></td>
+        <td><code>EscritorLivrosComponent</code></td>
+        <td><code>roleGuard(['ESCRITOR'])</code></td>
+        <td>Painel exclusivo do escritor listando todas as suas obras (disponíveis e indisponíveis), alternância rápida
+          de visibilidade e atalhos para criar/editar.</td>
+      </tr>
+      <tr>
+        <td><code>/escritor/livros/novo</code></td>
+        <td><code>LivroFormComponent</code></td>
+        <td><code>roleGuard(['ESCRITOR'])</code></td>
+        <td>Cadastro de livro com upload sequencial de imagens (3 a 5), pré-visualização, reordenação, definição de
+          visibilidade e validação de limite antes do envio.</td>
+      </tr>
+      <tr>
+        <td><code>/livros/:id/editar</code></td>
+        <td><code>LivroFormComponent</code></td>
+        <td><code>roleGuard(['ESCRITOR', 'BACKOFFICE'])</code></td>
+        <td>Edição completa de obra existente com carregamento das imagens ordenadas, substituição/remoção de imagens e
+          retorno automático para <code>/backoffice</code> ou <code>/escritor/livros</code>.</td>
+      </tr>
+      <tr>
+        <td><code>/backoffice</code></td>
+        <td><code>BackofficeComponent</code></td>
+        <td><code>roleGuard(['BACKOFFICE'])</code></td>
+        <td>Painel administrativo com abas para (1) gestão de escritores (cadastro, listagem paginada,
+          ativação/desativação) e (2) gestão de todas as publicações (visibilidade e edição).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ==================== SEÇÃO 6 ==================== -->
+  <h1 class="page-break"><span class="sec-num">6.</span> Análise de Riscos e Controles de Segurança</h1>
+  <p>
+    Em alinhamento com os processos de Gestão Técnica de Riscos da ISO/IEC/IEEE 15026-4:2021, a tabela abaixo
+    documenta os principais riscos técnicos e de segurança identificados no sistema, os controles implementados no
+    código e as evidências que comprovam sua mitigação.
+  </p>
+
+  <table class="doc-table">
+    <thead>
+      <tr>
+        <th style="width:7%;">ID</th>
+        <th style="width:23%;">Risco / Ameaça</th>
+        <th style="width:9%;">Impacto</th>
+        <th style="width:33%;">Controle Implementado (Código)</th>
+        <th style="width:28%;">Evidência de Verificação</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>R01</strong></td>
+        <td>Bypass do Front-End para criar livro com &lt; 3 imagens ou caminho arbitrário</td>
+        <td><span class="tag tag-warn">Alto</span></td>
+        <td><code>_LivroBase</code> em <code>schemas/livro.py</code> impõe <code>min_length=3, max_length=5</code>,
+          regex <code>^/uploads/[a-zA-Z0-9_-][a-zA-Z0-9._-]*$</code> e unicidade de
+          <code>Ordem</code>/<code>Caminho</code>.</td>
+        <td><code>test_post_livros_rejeita_payload_invalido_de_imagens_e_descricao_com_422</code>;
+          <code>test_post_livros_rejeita_caminhos_de_imagem_invalidos_com_422</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>R02</strong></td>
+        <td>Escalação de privilégio ou IDOR (escritor editar livro de outro escritor)</td>
+        <td><span class="tag tag-warn">Crítico</span></td>
+        <td><code>require_profiles</code> em <code>security.py</code> + <code>_ensure_can_manage_livro</code> em
+          <code>services/livro_service.py</code> verificam perfil e autoria.</td>
+        <td><code>test_matriz_autorizacao</code> (50 cenários cobrindo <code>visitante</code>, <code>leitor</code>,
+          <code>escritor</code>, <code>outro_escritor</code> e <code>backoffice</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>R03</strong></td>
+        <td>Vazamento de livros indisponíveis para público ou leitores</td>
+        <td><span class="tag tag-warn">Alto</span></td>
+        <td>Filtro obrigatório <code>Livro.Disponivel.is_(True)</code> em listagem pública, autocomplete e favoritos;
+          <code>get_livro_detail</code> retorna <code>404</code> para não autorizados.</td>
+        <td><code>test_visibilidade_livro_indisponivel_por_perfil</code>;
+          <code>test_listar_favoritos_paginado_e_oculta_livro_indisponivel</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>R04</strong></td>
+        <td>Exposição de senhas, hashes ou credenciais em respostas de erro <code>422</code></td>
+        <td><span class="tag tag-warn">Crítico</span></td>
+        <td>Hash <code>bcrypt</code> (<code>security.py</code>), <code>UsuarioResponse</code> omite
+          <code>SenhaHash</code>, validação de 72 bytes UTF-8 e sanitização de <code>"input"</code> em
+          <code>errors/handlers.py</code>.</td>
+        <td><code>test_register_normaliza_campos_nao_expoe_hash_e_login_case_insensitive</code>;
+          <code>test_validation_error_nao_expoe_chave_input</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>R05</strong></td>
+        <td>Upload de arquivo falso/malicioso, extensão inválida ou exaustão de disco</td>
+        <td><span class="tag tag-warn">Alto</span></td>
+        <td><code>routers/uploads.py</code> valida extensão, MIME, leitura em chunks de 64 KB com teto de 2 MB,
+          assinatura binária (<em>magic bytes</em>) e grava com UUID.</td>
+        <td><code>test_imagens.py</code> (8 testes: PNG/JPG/WEBP válidos, assinatura falsa, extensão inválida, arquivo
+          vazio, limite exato de 2 MB e &gt; 2 MB).</td>
+      </tr>
+      <tr>
+        <td><strong>R06</strong></td>
+        <td>Injeção de coringas SQL <code>LIKE</code> (<code>%</code>, <code>_</code>, <code>\</code>) ou SQL Injection
+        </td>
+        <td><span class="tag tag-info">Médio</span></td>
+        <td>Consultas parametrizadas via SQLAlchemy 2.0 ORM + função <code>_escape_like</code> com
+          <code>escape="\\"</code> em <code>services/livro_service.py</code>.</td>
+        <td><code>test_get_livros_e_autocomplete_escapam_coringas_like</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>R07</strong></td>
+        <td>Cadastro duplicado (espaços/caixa) ou favoritos duplicados</td>
+        <td><span class="tag tag-info">Médio</span></td>
+        <td>Normalização <code>strip().lower()</code> + <code>ensure_unique_login_and_email</code> + constraints
+          <code>UNIQUE</code> em <code>Usuario</code> e PK composta em <code>Favorito</code>.</td>
+        <td><code>test_register_bloqueia_login_e_email_duplicados_com_espacos_e_case</code>;
+          <code>test_favoritar_livro_duplicado_retorna_400</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>R08</strong></td>
+        <td>Acesso indevido de usuário desativado ou execução privilegiada em container</td>
+        <td><span class="tag tag-warn">Alto</span></td>
+        <td><code>authenticate_user</code> e <code>get_current_user</code> bloqueiam <code>Ativo=False</code>
+          (<code>401</code>); <code>backend/Dockerfile</code> executa sob usuário não-root <code>app</code>.</td>
+        <td><code>test_usuario_inativo_bloqueado_no_login_e_no_token</code>;
+          <code>test_backoffice_desativa_e_reativa_escritor_e_bloqueia_nao_backoffice</code>; inspeção de
+          <code>Dockerfile</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ==================== SEÇÃO 7 ==================== -->
+  <h1 class="page-break"><span class="sec-num">7.</span> Caso de Garantia e Matriz de Rastreabilidade</h1>
+  <p>
+    A matriz abaixo consolida o <em>Assurance Case</em> (Cláusula 5.2 da ISO/IEC/IEEE 15026-4:2021), conectando cada
+    requisito do desafio e afirmação de garantia (<code>AC01–AC06</code>) à implementação concreta e à evidência
+    verificada.
+  </p>
+
+  <table class="doc-table">
+    <thead>
+      <tr>
+        <th style="width:11%;">Req. / Claim</th>
+        <th style="width:24%;">Descrição do Requisito</th>
+        <th style="width:27%;">Implementação (Back-End / Front-End)</th>
+        <th style="width:28%;">Evidência Objetiva</th>
+        <th style="width:10%;">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>RF01</strong><br />AC01, AC04</td>
+        <td>Cadastro de livros com Nome, Descrição, mín. 3 imagens (validado no Back-End) e visibilidade.</td>
+        <td><code>routers/livros.py</code>, <code>schemas/livro.py</code>, <code>routers/uploads.py</code>,
+          <code>livro-form.component.ts</code>.</td>
+        <td><code>test_livros.py</code> (12), <code>test_imagens.py</code> (8),
+          <code>livro-form.component.spec.ts</code> (7).</td>
+        <td><span class="tag tag-ok">Comprovado</span></td>
+      </tr>
+      <tr>
+        <td><strong>RF02</strong><br />AC01, AC05</td>
+        <td>Listagem pública sem login, filtros por nome/autor, autocomplete e paginação.</td>
+        <td><code>GET /livros</code>, <code>GET /livros/autocomplete</code>, <code>catalogo.component.ts</code>,
+          <code>livro-detalhe.component.ts</code>.</td>
+        <td><code>test_livros.py</code>, <code>catalogo.component.spec.ts</code> (12),
+          <code>livro-detalhe.component.spec.ts</code> (9).</td>
+        <td><span class="tag tag-ok">Comprovado</span></td>
+      </tr>
+      <tr>
+        <td><strong>RF03</strong><br />AC02, AC05</td>
+        <td>Favoritar, desfavoritar e listar favoritos para leitores autenticados.</td>
+        <td><code>routers/favoritos.py</code>, <code>services/favorito_service.py</code>,
+          <code>models/favorito.py</code>, <code>favoritos.component.ts</code>.</td>
+        <td><code>test_favoritos.py</code> (5), <code>test_autorizacao_perfis.py</code>,
+          <code>favoritos.component.spec.ts</code> (8).</td>
+        <td><span class="tag tag-ok">Comprovado</span></td>
+      </tr>
+      <tr>
+        <td><strong>RF04</strong><br />AC02, AC05</td>
+        <td>Área do escritor: login, listagem própria (com indisponíveis), criar, editar e visibilidade.</td>
+        <td><code>GET /escritor/livros</code>, <code>POST/PUT/PATCH /livros</code>,
+          <code>escritor-livros.component.ts</code>.</td>
+        <td><code>test_livros.py</code>, <code>test_autorizacao_perfis.py</code>,
+          <code>escritor-livros.component.spec.ts</code> (8).</td>
+        <td><span class="tag tag-ok">Comprovado</span></td>
+      </tr>
+      <tr>
+        <td><strong>RF05</strong><br />AC02, AC06</td>
+        <td>BackOffice (seed inicial): cadastrar escritores e gerenciar todas as publicações.</td>
+        <td><code>seeds/backoffice.py</code>, <code>routers/backoffice.py</code>,
+          <code>services/backoffice_service.py</code>, <code>backoffice.component.ts</code>.</td>
+        <td><code>test_backoffice.py</code> (5), <code>test_autorizacao_perfis.py</code>,
+          <code>backoffice.component.spec.ts</code> (10).</td>
+        <td><span class="tag tag-ok">Comprovado</span></td>
+      </tr>
+      <tr>
+        <td><strong>SEG</strong><br />AC02, AC03</td>
+        <td>Autenticação JWT, hash seguro, unicidade login/e-mail, erros HTTP padronizados.</td>
+        <td><code>security.py</code>, <code>errors/handlers.py</code>, <code>auth.guard.ts</code>,
+          <code>auth.interceptor.ts</code>.</td>
+        <td><code>test_auth.py</code> (7), <code>test_autorizacao_perfis.py</code> (51), <code>auth.*.spec.ts</code>
+          (8).</td>
+        <td><span class="tag tag-ok">Comprovado</span></td>
+      </tr>
+      <tr>
+        <td><strong>D1 &amp; D2</strong><br />AC06</td>
+        <td>API dockerizada + PostgreSQL 16 dockerizado via Docker Compose.</td>
+        <td><code>backend/Dockerfile</code> (non-root + healthcheck), <code>docker-compose.yml</code>
+          (<code>postgres:16-alpine</code> + volumes).</td>
+        <td>Inspeção de <code>Dockerfile</code>, <code>docker-compose.yml</code> e <code>GET /health</code> em
+          <code>test_auth.py</code>.</td>
+        <td><span class="tag tag-ok">Comprovado</span></td>
+      </tr>
+      <tr>
+        <td><strong>D3</strong><br />15026-4</td>
+        <td>Documentação da API e do Portal em PDF conforme ISO/IEC/IEEE 15026-4.</td>
+        <td><code>docs/documentacao-iso-15026-4.html</code> e <code>docs/documentacao-api-portal-iso-15026-4.pdf</code>.
+        </td>
+        <td>Este documento auditável com evidências vinculadas ao commit <code>93242f9</code>.</td>
+        <td><span class="tag tag-ok">Comprovado</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- ==================== SEÇÃO 8 ==================== -->
+  <h1><span class="sec-num">8.</span> Verificação, Validação e Evidências Executadas</h1>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-card__val">157 / 157</div>
+      <div class="kpi-card__lbl">Testes Automatizados Aprovados (100%)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-card__val">88</div>
+      <div class="kpi-card__lbl">Testes de Integração Back-End (Pytest)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-card__val">69</div>
+      <div class="kpi-card__lbl">Testes Unitários / UI Front-End (Vitest)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-card__val">0</div>
+      <div class="kpi-card__lbl">Falhas ou Erros na Baseline 93242f9</div>
+    </div>
+  </div>
+
+  <h2>8.1 Evidência Back-End — Pytest 9.2.0 (Python 3.14.7)</h2>
+  <p>
+    Executada em 08/12/2026 sobre o commit <code>93242f9</code> com banco SQLite isolado por teste em
+    <code>tmp_path</code>,
+    <code>PRAGMA foreign_keys=ON</code>, diretório de uploads isolado e <code>TestClient</code> do FastAPI
+    (<code>backend/tests/integration/conftest.py</code>). Resultado: <strong>88 passed, 0 failed</strong> em 31,03s.
+  </p>
+
+  <table class="doc-table">
+    <thead>
+      <tr>
+        <th style="width:34%;">Arquivo de Teste</th>
+        <th style="width:10%;">Qtd.</th>
+        <th style="width:56%;">Escopo Verificado</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>tests/integration/test_auth.py</code></td>
+        <td><strong>7</strong></td>
+        <td><code>/health</code>, 404 padronizado, autocadastro com normalização, ocultação de <code>SenhaHash</code>,
+          duplicidade login/e-mail, <code>401</code> em credenciais inválidas, <code>422</code> em e-mail inválido e
+          senha &gt; 72 bytes, JWT expirado/inválido e bloqueio de usuário inativo.</td>
+      </tr>
+      <tr>
+        <td><code>tests/integration/test_autorizacao_perfis.py</code></td>
+        <td><strong>51</strong></td>
+        <td>Matriz completa de autorização (50 combinações rota × perfil, incluindo <code>outro_escritor</code>) +
+          visibilidade de livro indisponível por perfil.</td>
+      </tr>
+      <tr>
+        <td><code>tests/integration/test_backoffice.py</code></td>
+        <td><strong>5</strong></td>
+        <td>Cadastro de escritor com normalização e bloqueio de duplicado, listagem paginada, gestão de todas as obras,
+          ativação/desativação de escritor e sanitização da chave <code>input</code> em erros <code>422</code>.</td>
+      </tr>
+      <tr>
+        <td><code>tests/integration/test_favoritos.py</code></td>
+        <td><strong>5</strong></td>
+        <td>Favoritar no formato UML, bloqueio de duplicidade (<code>400</code>), livro indisponível/inexistente
+          (<code>404</code>), listagem paginada ocultando indisponíveis e remoção (<code>204</code>/<code>404</code>).
+        </td>
+      </tr>
+      <tr>
+        <td><code>tests/integration/test_imagens.py</code></td>
+        <td><strong>8</strong></td>
+        <td>Upload válido de PNG, JPG e WEBP; rejeição de assinatura binária falsa, extensão inválida, arquivo vazio e
+          arquivo &gt; 2 MB; aceitação no limite exato de 2 MB.</td>
+      </tr>
+      <tr>
+        <td><code>tests/integration/test_livros.py</code></td>
+        <td><strong>12</strong></td>
+        <td>Criação com ordenação de imagens, rejeição <code>422</code> de payload/caminhos inválidos, filtros e
+          paginação pública, escape de coringas LIKE, autocomplete balanceado, fallback de token inválido no detalhe,
+          escopo do escritor, edição, visibilidade, <code>404</code> e limpeza de imagem órfã preservando compartilhada.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>8.2 Evidência Front-End — Vitest 5.1.2 (Angular 22.3.0)</h2>
+  <p>
+    Executada em 08/12/2026 via <code>npx ng test --watch=false</code> (build concluído em 6,33s; testes em 12,22s).
+    Resultado: <strong>11 arquivos, 69 passed, 0 failed</strong>.
+  </p>
+
+  <table class="doc-table">
+    <thead>
+      <tr>
+        <th style="width:48%;">Arquivo de Spec</th>
+        <th style="width:10%;">Qtd.</th>
+        <th style="width:42%;">Escopo Verificado</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>src/app/app.spec.ts</code></td>
+        <td><strong>2</strong></td>
+        <td>Inicialização da aplicação raiz.</td>
+      </tr>
+      <tr>
+        <td><code>src/app/core/guards/auth.guard.spec.ts</code></td>
+        <td><strong>4</strong></td>
+        <td>Redirecionamento e permissão de <code>authGuard</code> e <code>roleGuard</code>.</td>
+      </tr>
+      <tr>
+        <td><code>src/app/core/interceptors/auth.interceptor.spec.ts</code></td>
+        <td><strong>2</strong></td>
+        <td>Injeção de header Bearer na API e logout/redirect em <code>401</code>.</td>
+      </tr>
+      <tr>
+        <td><code>src/app/core/services/auth.service.spec.ts</code></td>
+        <td><strong>2</strong></td>
+        <td>Persistência e limpeza de sessão em <code>localStorage</code>.</td>
+      </tr>
+      <tr>
+        <td><code>src/app/shared/components/navbar/navbar.component.spec.ts</code></td>
+        <td><strong>5</strong></td>
+        <td>Exibição condicional de menus para Visitante, Leitor, Escritor e BackOffice.</td>
+      </tr>
+      <tr>
+        <td><code>src/app/features/catalogo/catalogo.component.spec.ts</code></td>
+        <td><strong>12</strong></td>
+        <td>Listagem pública, filtros, autocomplete, paginação e favoritos no catálogo.</td>
+      </tr>
+      <tr>
+        <td><code>src/app/features/livro-detalhe/livro-detalhe.component.spec.ts</code></td>
+        <td><strong>9</strong></td>
+        <td>Detalhes da obra, galeria, ações por perfil e outras obras do autor.</td>
+      </tr>
+      <tr>
+        <td><code>src/app/features/favoritos/favoritos.component.spec.ts</code></td>
+        <td><strong>8</strong></td>
+        <td>Listagem de favoritos, contagem, remoção e paginação.</td>
+      </tr>
+      <tr>
+        <td><code>src/app/features/escritor/escritor-livros.component.spec.ts</code></td>
+        <td><strong>8</strong></td>
+        <td>Listagem do escritor (incluindo indisponíveis) e alternância de visibilidade.</td>
+      </tr>
+      <tr>
+        <td><code>src/app/features/livro-form/livro-form.component.spec.ts</code></td>
+        <td><strong>7</strong></td>
+        <td>Criação e edição de livro, upload e validação de 3 a 5 imagens.</td>
+      </tr>
+      <tr>
+        <td><code>src/app/features/backoffice/backoffice.component.spec.ts</code></td>
+        <td><strong>10</strong></td>
+        <td>Abas de escritores e livros, cadastro e alteração de status no BackOffice.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout callout--warn">
+    <strong>Transparência sobre Limites das Evidências (ISO/IEC/IEEE 15026-4 — Cláusula 5.2):</strong>
+    (1) Os 88 testes de integração do Back-End executam sobre SQLite isolado em <code>tmp_path</code> (com
+    <code>PRAGMA foreign_keys=ON</code>) para rapidez e determinismo; a compatibilidade com PostgreSQL 16 é garantida
+    pelo ORM SQLAlchemy 2.0 + driver <code>psycopg</code> em ambiente Docker Compose, porém não há suíte automatizada
+    rodando diretamente contra o container PostgreSQL nesta baseline.
+    (2) Os testes de Front-End validam componentes, guards, interceptor e serviços em isolamento
+    (<code>jsdom</code>/Vitest), sem suíte E2E automatizada contra o stack completo em execução.
+  </div>
+
+  <!-- ==================== SEÇÃO 9 ==================== -->
+  <h1 class="page-break"><span class="sec-num">9.</span> Implantação, Operação e Reprodutibilidade</h1>
+
+  <h2>9.1 Variáveis de Ambiente</h2>
+  <p>
+    Nenhuma credencial sensível é versionada no repositório. O arquivo unificado <code>.env.example</code> na raiz do
+    projeto define o contrato obrigatório de configuração para o PostgreSQL, a API FastAPI e o seed administrativo:
+  </p>
+  <table class="doc-table">
+    <thead>
+      <tr>
+        <th style="width:24%;">Grupo (<code>.env</code> na raiz)</th>
+        <th style="width:76%;">Variáveis Obrigatórias / Configuráveis</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>PostgreSQL / Docker</td>
+        <td><code>POSTGRES_USER</code> (padrão <code>estante</code>), <code>POSTGRES_PASSWORD</code> (obrigatória),
+          <code>POSTGRES_DB</code> (padrão <code>estante_livros</code>).</td>
+      </tr>
+      <tr>
+        <td>API FastAPI / JWT / BackOffice</td>
+        <td><code>DATABASE_URL</code>, <code>JWT_SECRET_KEY</code>, <code>JWT_ALGORITHM</code> (<code>HS256</code>),
+          <code>JWT_EXPIRE_MINUTES</code> (<code>60</code>), <code>CORS_ORIGINS</code>
+          (<code>http://localhost:4200</code>), <code>BACKOFFICE_NOME</code>, <code>BACKOFFICE_EMAIL</code>,
+          <code>BACKOFFICE_LOGIN</code>, <code>BACKOFFICE_SENHA</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>9.2 Procedimento de Execução e Verificação Operacional</h2>
+  <pre><code># 1. Preparar arquivo de ambiente unificado na raiz a partir do template
+cp .env.example .env          # Windows PowerShell: Copy-Item .env.example .env
+
+# 2. Subir PostgreSQL 16 e API FastAPI via Docker Compose
+docker compose up --build -d
+docker compose ps          # Verificar status "healthy" em db e api
+
+# 3. Verificar saúde da API e documentação OpenAPI
+curl http://localhost:8000/health      # Resposta esperada: {"status":"ok"}
+# Swagger UI: http://localhost:8000/docs
+
+# 4. (Opcional) Popular dados de demonstração (escritores, leitor e 3 livros)
+docker compose exec api python -m src.seeds.demo
+
+# 5. Subir o Portal Angular em desenvolvimento
+cd frontend
+npm install
+npm start                              # Disponível em http://localhost:4200</code></pre>
+
+  <h2>9.3 Reprodução Independente das Evidências de Teste</h2>
+  <pre><code># Back-End (88 testes de integração — requer .env na raiz ou variáveis de ambiente)
+cd backend
+.\.venv\Scripts\python.exe -m pytest -v
+
+# Front-End (69 testes unitários e de componentes)
+cd frontend
+npx ng test --watch=false</code></pre>
+
+  <h2>9.4 Controles de Monitoramento e Resiliência</h2>
+  <ul>
+    <li><strong>Banco de Dados:</strong> Porta exposta apenas em loopback (<code>127.0.0.1:5432:5432</code>), volume
+      persistente <code>postgres_data</code>, política <code>restart: unless-stopped</code> e healthcheck
+      <code>pg_isready</code> (intervalo 5s, 5 tentativas).</li>
+    <li><strong>API FastAPI:</strong> Inicia somente após <code>db</code> atingir <code>service_healthy</code>; pool
+      SQLAlchemy com <code>pool_pre_ping=True</code>; container executado como usuário não-root <code>app</code>;
+      healthcheck nativo no <code>Dockerfile</code> consultando <code>http://127.0.0.1:8000/health</code> a cada 10s;
+      volume persistente <code>uploads_data</code> em <code>/app/uploads</code>.</li>
+  </ul>
+
+</body>
+
+</html>
