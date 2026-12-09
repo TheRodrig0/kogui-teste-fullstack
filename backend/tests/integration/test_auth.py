@@ -117,6 +117,42 @@ def test_register_rejeita_email_invalido_e_senha_acima_de_72_bytes_com_422(clien
     assert long_utf8.status_code == 422
 
 
+def test_register_e_escritor_rejeitam_senha_fraca_com_422(client: TestClient) -> None:
+    from tests.integration.utils import backoffice_headers
+
+    senhas_fracas = [
+        "Ab1@567",        # menos de 8 caracteres
+        "senha@123",      # sem maiúscula
+        "SENHA@123",      # sem minúscula
+        "Senha@abc",      # sem número
+        "Senha1234",      # sem caractere especial
+    ]
+    for idx, senha_fraca in enumerate(senhas_fracas):
+        resp = client.post(
+            "/auth/register",
+            json={
+                "Nome": f"Leitor Fraco {idx}",
+                "Email": f"fraco{idx}@exemplo.com",
+                "Login": f"fraco{idx}",
+                "Senha": senha_fraca,
+            },
+        )
+        assert resp.status_code == 422, f"Esperado 422 para {senha_fraca!r}"
+
+    bo_headers = backoffice_headers(client)
+    resp_escritor = client.post(
+        "/backoffice/escritores",
+        headers=bo_headers,
+        json={
+            "Nome": "Escritor Senha Fraca",
+            "Email": "escfraco@exemplo.com",
+            "Login": "escfraco",
+            "Senha": "senha123",
+        },
+    )
+    assert resp_escritor.status_code == 422
+
+
 def test_auth_me_rejeita_sem_token_invalido_e_expirado(client: TestClient) -> None:
     assert client.get("/auth/me").status_code == 401
     assert client.get("/auth/me", headers={"Authorization": "Bearer token-falso"}).status_code == 401
