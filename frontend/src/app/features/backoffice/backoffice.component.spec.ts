@@ -112,7 +112,7 @@ describe('BackofficeComponent', () => {
     component.novoNome.set(' Clarice Lispector ')
     component.novoEmail.set(' clarice@estante.dev ')
     component.novoLogin.set(' clarice ')
-    component.novaSenha.set('segredo123')
+    component.novaSenha.set('Segredo@123')
 
     component.cadastrarEscritor()
     fixture.detectChanges()
@@ -121,7 +121,7 @@ describe('BackofficeComponent', () => {
       Nome: 'Clarice Lispector',
       Email: 'clarice@estante.dev',
       Login: 'clarice',
-      Senha: 'segredo123',
+      Senha: 'Segredo@123',
     })
     expect(component.sucessoFormEscritor()).toContain('Clarice Lispector')
     expect(component.erroFormEscritor()).toBeNull()
@@ -198,23 +198,25 @@ describe('BackofficeComponent', () => {
     expect(component.carregandoEscritores()).toBe(false)
   })
 
-  it('deve validar campos obrigatórios e senha < 6 caracteres sem chamar API', () => {
+  it('deve validar campos obrigatórios e senha fraca sem chamar API', () => {
     createComponent()
 
     component.novoNome.set('   ')
     component.novoEmail.set('autor@estante.dev')
     component.novoLogin.set('autor')
-    component.novaSenha.set('123456')
+    component.novaSenha.set('Senha@123')
     component.cadastrarEscritor()
 
     expect(component.erroFormEscritor()).toBe('Preencha todos os campos obrigatórios.')
     expect(backofficeServiceMock.criarEscritor).not.toHaveBeenCalled()
 
     component.novoNome.set('Autor Teste')
-    component.novaSenha.set('12345')
+    component.novaSenha.set('senha123')
     component.cadastrarEscritor()
 
-    expect(component.erroFormEscritor()).toBe('A senha deve ter no mínimo 6 caracteres.')
+    expect(component.erroFormEscritor()).toBe(
+      'A senha deve ter no mínimo 8 caracteres, incluindo letra maiúscula, minúscula, número e caractere especial.',
+    )
     expect(backofficeServiceMock.criarEscritor).not.toHaveBeenCalled()
   })
 
@@ -233,7 +235,7 @@ describe('BackofficeComponent', () => {
     component.novoNome.set('Autor Duplicado')
     component.novoEmail.set('dup@estante.dev')
     component.novoLogin.set('duplicado')
-    component.novaSenha.set('senha123')
+    component.novaSenha.set('Senha@123')
 
     component.cadastrarEscritor()
     fixture.detectChanges()

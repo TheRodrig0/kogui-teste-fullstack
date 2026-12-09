@@ -237,12 +237,13 @@
             </label>
 
             <label class="field">
-              <span>Senha (mín. 6 caracteres)</span>
+              <span>Senha (mín. 8 caracteres: Aa1@)</span>
               <input
                 type="password"
                 name="senha"
                 required
-                minlength="6"
+                minlength="8"
+                maxlength="72"
                 [ngModel]="novaSenha()"
                 (ngModelChange)="novaSenha.set($event)"
                 placeholder="••••••••"

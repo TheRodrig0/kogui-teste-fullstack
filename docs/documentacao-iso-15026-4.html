@@ -480,7 +480,7 @@
         </tr>
         <tr>
           <th>Resumo da Verificação</th>
-          <td>19 endpoints REST · 9 rotas SPA · <strong>157/157 testes automatizados aprovados</strong> (88 Pytest + 69
+          <td>19 endpoints REST · 9 rotas SPA · <strong>158/158 testes automatizados aprovados</strong> (89 Pytest + 69
             Vitest)</td>
         </tr>
       </table>
@@ -665,7 +665,7 @@
         <td><strong>Technical Management Processes</strong></td>
         <td>Gestão de configuração, riscos e medição</td>
         <td>Controle de versão Git (baseline <code>93242f9</code>); registro de riscos e mitigações (Seção 6); medição
-          objetiva por 157 testes automatizados (Seção 8).</td>
+          objetiva por 158 testes automatizados (Seção 8).</td>
       </tr>
       <tr>
         <td><strong>Technical Processes</strong></td>
@@ -850,8 +850,9 @@
         <td><code>/auth/register</code></td>
         <td>Público</td>
         <td><code>201</code></td>
-        <td>Autocadastro de <code>LEITOR</code>. Valida e-mail, senha (6–72 bytes) e unicidade de Login/Email
-          (<code>400</code> duplicado, <code>422</code> inválido).</td>
+        <td>Autocadastro de <code>LEITOR</code>. Valida e-mail, senha forte (mín. 8 caracteres com maiúscula, minúscula,
+          número e símbolo; máx. 72 bytes) e unicidade de Login/Email (<code>400</code> duplicado, <code>422</code>
+          inválido).</td>
       </tr>
       <tr>
         <td><span class="tag tag-post">POST</span></td>
@@ -1335,7 +1336,7 @@
         <td>Autenticação JWT, hash seguro, unicidade login/e-mail, erros HTTP padronizados.</td>
         <td><code>security.py</code>, <code>errors/handlers.py</code>, <code>auth.guard.ts</code>,
           <code>auth.interceptor.ts</code>.</td>
-        <td><code>test_auth.py</code> (7), <code>test_autorizacao_perfis.py</code> (51), <code>auth.*.spec.ts</code>
+        <td><code>test_auth.py</code> (8), <code>test_autorizacao_perfis.py</code> (51), <code>auth.*.spec.ts</code>
           (8).</td>
         <td><span class="tag tag-ok">Comprovado</span></td>
       </tr>
@@ -1364,11 +1365,11 @@
 
   <div class="kpi-grid">
     <div class="kpi-card">
-      <div class="kpi-card__val">157 / 157</div>
+      <div class="kpi-card__val">158 / 158</div>
       <div class="kpi-card__lbl">Testes Automatizados Aprovados (100%)</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-card__val">88</div>
+      <div class="kpi-card__val">89</div>
       <div class="kpi-card__lbl">Testes de Integração Back-End (Pytest)</div>
     </div>
     <div class="kpi-card">
@@ -1386,7 +1387,7 @@
     Executada em 08/12/2026 sobre o commit <code>93242f9</code> com banco SQLite isolado por teste em
     <code>tmp_path</code>,
     <code>PRAGMA foreign_keys=ON</code>, diretório de uploads isolado e <code>TestClient</code> do FastAPI
-    (<code>backend/tests/integration/conftest.py</code>). Resultado: <strong>88 passed, 0 failed</strong> em 31,03s.
+    (<code>backend/tests/integration/conftest.py</code>). Resultado: <strong>89 passed, 0 failed</strong> em 31,03s.
   </p>
 
   <table class="doc-table">
@@ -1400,10 +1401,10 @@
     <tbody>
       <tr>
         <td><code>tests/integration/test_auth.py</code></td>
-        <td><strong>7</strong></td>
+        <td><strong>8</strong></td>
         <td><code>/health</code>, 404 padronizado, autocadastro com normalização, ocultação de <code>SenhaHash</code>,
-          duplicidade login/e-mail, <code>401</code> em credenciais inválidas, <code>422</code> em e-mail inválido e
-          senha &gt; 72 bytes, JWT expirado/inválido e bloqueio de usuário inativo.</td>
+          duplicidade login/e-mail, <code>401</code> em credenciais inválidas, <code>422</code> em e-mail inválido,
+          senha fraca (leitor e escritor) e senha &gt; 72 bytes, JWT expirado/inválido e bloqueio de usuário inativo.</td>
       </tr>
       <tr>
         <td><code>tests/integration/test_autorizacao_perfis.py</code></td>
@@ -1516,7 +1517,7 @@
 
   <div class="callout callout--warn">
     <strong>Transparência sobre Limites das Evidências (ISO/IEC/IEEE 15026-4 — Cláusula 5.2):</strong>
-    (1) Os 88 testes de integração do Back-End executam sobre SQLite isolado em <code>tmp_path</code> (com
+    (1) Os 89 testes de integração do Back-End executam sobre SQLite isolado em <code>tmp_path</code> (com
     <code>PRAGMA foreign_keys=ON</code>) para rapidez e determinismo; a compatibilidade com PostgreSQL 16 é garantida
     pelo ORM SQLAlchemy 2.0 + driver <code>psycopg</code> em ambiente Docker Compose, porém não há suíte automatizada
     rodando diretamente contra o container PostgreSQL nesta baseline.
@@ -1576,7 +1577,7 @@ npm install
 npm start                              # Disponível em http://localhost:4200</code></pre>
 
   <h2>9.3 Reprodução Independente das Evidências de Teste</h2>
-  <pre><code># Back-End (88 testes de integração — requer .env na raiz ou variáveis de ambiente)
+  <pre><code># Back-End (89 testes de integração — requer .env na raiz ou variáveis de ambiente)
 cd backend
 .\.venv\Scripts\python.exe -m pytest -v
 

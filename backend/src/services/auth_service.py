@@ -49,7 +49,7 @@ def authenticate_user(db: Session, payload: LoginRequest) -> TokenResponse:
 
     user = db.scalar(select(Usuario).where(Usuario.Login == payload.Login.strip().lower()))
     if user is None or not verify_password(payload.Senha, user.SenhaHash):
-        raise UnauthorizedError("Login ou senha inválidos.")
+        raise UnauthorizedError("Login e/ou senha inválidos.")
 
     if not user.Ativo:
         raise UnauthorizedError("Usuário inativo.")

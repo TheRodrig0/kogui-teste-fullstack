@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms'
 import { Router, RouterLink } from '@angular/router'
 import { AuthService } from '../../../core/services/auth.service'
 import { extractApiError } from '../../../core/utils/api-error'
+import { validateStrongPassword } from '../../../core/utils/password'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/
 
@@ -96,11 +97,9 @@ export class RegisterComponent {
     if (login.length < 3) {
       return 'O login deve ter pelo menos 3 caracteres.'
     }
-    if (senha.length < 6) {
-      return 'A senha deve ter pelo menos 6 caracteres.'
-    }
-    if (new TextEncoder().encode(senha).length > 72) {
-      return 'A senha deve ter no máximo 72 bytes.'
+    const erroSenha = validateStrongPassword(senha)
+    if (erroSenha) {
+      return erroSenha
     }
     return null
   }

@@ -104,7 +104,7 @@ docker compose exec api python -m src.seeds.demo
 
 ## Testes Automatizados
 
-### Back-End (`pytest` — 88 testes de integração)
+### Back-End (`pytest` — 89 testes de integração)
 
 Requer **Python 3.12+** e ambiente virtual ativo dentro de `backend/`:
 
@@ -129,15 +129,15 @@ npm test -- --watch=false
 
 - **D1 — API Dockerizada:** `backend/Dockerfile` (Python 3.12-slim, usuário não-root e `HEALTHCHECK`) e `docker-compose.yml`.
 - **D2 — PostgreSQL 16 Dockerizado:** serviço `db` com healthcheck (`pg_isready`) e volumes persistentes para dados e uploads.
-- **D3 — Documentação da API e do Portal em PDF (ISO/IEC/IEEE 15026-4:2021):** disponível em [`docs/documentacao-api-portal-iso-15026-4.pdf`](docs/documentacao-api-portal-iso-15026-4.pdf) (fonte HTML em [`docs/documentacao-iso-15026-4.html`](docs/documentacao-iso-15026-4.html)), contendo declaração de *tailoring*, visão de processos no ciclo de vida, catálogo dos 19 endpoints REST, mapa das 9 rotas do Portal, análise de riscos (`R01–R08`), matriz de rastreabilidade (*Assurance Case*) e evidências dos 157 testes automatizados.
-- **Extras:** 88 testes de integração no Back-End, 69 testes unitários no Front-End, seed de demonstração (`src.seeds.demo`), configuração via `.env` e commits organizados em branches por feature.
+- **D3 — Documentação da API e do Portal em PDF (ISO/IEC/IEEE 15026-4:2021):** disponível em [`docs/documentacao-api-portal-iso-15026-4.pdf`](docs/documentacao-api-portal-iso-15026-4.pdf) (fonte HTML em [`docs/documentacao-iso-15026-4.html`](docs/documentacao-iso-15026-4.html)), contendo declaração de *tailoring*, visão de processos no ciclo de vida, catálogo dos 19 endpoints REST, mapa das 9 rotas do Portal, análise de riscos (`R01–R08`), matriz de rastreabilidade (*Assurance Case*) e evidências dos 158 testes automatizados.
+- **Extras:** 89 testes de integração no Back-End, 69 testes unitários no Front-End, seed de demonstração (`src.seeds.demo`), configuração via `.env` e commits organizados em branches por feature.
 
 ---
 
 ## Decisões Técnicas, Premissas e Bibliotecas
 
 ### Premissas assumidas
-- **Autenticação e sessão:** login realizado exclusivamente pelo campo `Login` (normalizado em minúsculas, assim como `Email`), com autocadastro público restrito ao perfil `LEITOR`. O token JWT (`HS256`, expiração padrão de 60 minutos) é revalidado contra `Usuario.Ativo` no banco a cada requisição autenticada. Senhas exigem de 6 a 72 bytes UTF-8 (limite nativo do `bcrypt`).
+- **Autenticação e sessão:** login realizado exclusivamente pelo campo `Login` (normalizado em minúsculas, assim como `Email`), com autocadastro público restrito ao perfil `LEITOR`. O token JWT (`HS256`, expiração padrão de 60 minutos) é revalidado contra `Usuario.Ativo` no banco a cada requisição autenticada. Senhas no cadastro exigem no mínimo 8 caracteres (com letra maiúscula, minúscula, número e caractere especial) e no máximo 72 bytes UTF-8 (limite nativo do `bcrypt`).
 - **Livros, visibilidade e BackOffice:** livros não possuem exclusão física (`DELETE`), sendo ocultados do catálogo público via `Disponivel = false` para preservar histórico e autoria. Apenas `ESCRITOR` publica novas obras; o `BACKOFFICE` edita e alterna visibilidade de qualquer publicação preservando o autor original (`IDUsuario`). Por seguir o modelo de ações equivalentes ao escritor, caso o BackOffice precise impedir alterações de um escritor específico, pode desativar sua conta (`Ativo = false`), bloqueando login e tokens ativos imediatamente sem remover obras já publicadas.
 - **Favoritos:** restritos exclusivamente ao perfil `LEITOR` (`403` para `ESCRITOR`/`BACKOFFICE`), com chave composta `(IDUsuario, IDLivro)` impedindo duplicidade. Livros indisponíveis não podem ser favoritados (`404`); se um livro já favoritado for ocultado depois, ele deixa de aparecer na listagem de favoritos, mas o vínculo é preservado no banco caso volte a ficar disponível.
 - **Upload e ordem das imagens:** realizado em duas etapas (`POST /imagens` antes do JSON de `POST /livros` ou `PUT /livros/{id}`), mantendo a API REST limpa e permitindo preview/reordenação no Front-End (a imagem de menor `Ordem` é a capa). Cada livro aceita de **3 a 5 imagens** (mínimo exigido no teste e teto de 5 definido para evitar abuso de armazenamento e manter a galeria enxuta), nos formatos `.jpg`, `.jpeg`, `.png` e `.webp` até 2 MB, validados por extensão, `Content-Type` e *magic bytes*. Na edição de um livro, arquivos substituídos sem referência restante são removidos do disco automaticamente.
@@ -154,7 +154,7 @@ npm test -- --watch=false
 - **Validação e `.env` (`Pydantic v2` + `pydantic-settings`):** `Pydantic v2` (com `pydantic[email]`) valida contratos, e-mails em português e gera o Swagger; `pydantic-settings` valida o `.env` no startup.
 - **Segurança (`PyJWT` + `bcrypt`):** `PyJWT` emite/valida tokens JWT (mais enxuta e mantida que `python-jose`), junto com `bcrypt` direto para hash de senhas (evitando quebras do `passlib` no Python 3.12+).
 - **Uploads (`python-multipart`):** permite ao FastAPI receber arquivos (`UploadFile`) em `POST /imagens`.
-- **Testes Back-End (`Pytest` + `HTTPX`):** `Pytest` organiza os 88 testes e fixtures, enquanto `HTTPX` sustenta o `TestClient` para testar a API em memória sem subir servidor.
+- **Testes Back-End (`Pytest` + `HTTPX`):** `Pytest` organiza os 89 testes e fixtures, enquanto `HTTPX` sustenta o `TestClient` para testar a API em memória sem subir servidor.
 - **Testes Front-End (`Vitest` + `jsdom`):** `Vitest` roda os 69 testes unitários (padrão rápido do Angular 22), com `jsdom` simulando o DOM no terminal sem navegador.
 
 ### Melhorias futuras

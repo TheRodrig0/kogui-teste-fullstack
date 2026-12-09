@@ -8,6 +8,7 @@ import { Livro } from '../../core/models/livro.model'
 import { BackofficeService } from '../../core/services/backoffice.service'
 import { LivroService } from '../../core/services/livro.service'
 import { extractApiError } from '../../core/utils/api-error'
+import { validateStrongPassword } from '../../core/utils/password'
 
 @Component({
   selector: 'app-backoffice',
@@ -238,8 +239,9 @@ export class BackofficeComponent implements OnInit {
       return
     }
 
-    if (Senha.length < 6) {
-      this.erroFormEscritor.set('A senha deve ter no mínimo 6 caracteres.')
+    const erroSenha = validateStrongPassword(Senha)
+    if (erroSenha) {
+      this.erroFormEscritor.set(erroSenha)
       return
     }
 

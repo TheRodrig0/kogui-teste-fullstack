@@ -21,6 +21,20 @@ def validate_password_bytes(value: str) -> str:
     return value
 
 
+def validate_strong_password(value: str) -> str:
+    """Valida força da senha (mín. 8 caracteres, maiúscula, minúscula, número e símbolo) e limite bcrypt."""
+    validate_password_bytes(value)
+    has_upper = any(ch.isupper() for ch in value)
+    has_lower = any(ch.islower() for ch in value)
+    has_digit = any(ch.isdigit() for ch in value)
+    has_special = any(not ch.isalnum() and not ch.isspace() for ch in value)
+    if len(value) < 8 or not (has_upper and has_lower and has_digit and has_special):
+        raise ValueError(
+            "A senha deve ter no mínimo 8 caracteres, incluindo letra maiúscula, minúscula, número e caractere especial."
+        )
+    return value
+
+
 class RegisterLeitorRequest(BaseModel):
     """Dados para autocadastro de usuário com perfil LEITOR."""
 
@@ -29,7 +43,7 @@ class RegisterLeitorRequest(BaseModel):
     Nome: str = Field(..., min_length=2, max_length=150)
     Email: str = Field(..., examples=["leitor@email.com"])
     Login: str = Field(..., min_length=3, max_length=80)
-    Senha: str = Field(..., min_length=6, max_length=72)
+    Senha: str = Field(..., min_length=8, max_length=72)
 
     @field_validator("Email")
     @classmethod
@@ -38,8 +52,8 @@ class RegisterLeitorRequest(BaseModel):
 
     @field_validator("Senha")
     @classmethod
-    def check_password_bytes(cls, value: str) -> str:
-        return validate_password_bytes(value)
+    def check_password_strength(cls, value: str) -> str:
+        return validate_strong_password(value)
 
 
 class LoginRequest(BaseModel):

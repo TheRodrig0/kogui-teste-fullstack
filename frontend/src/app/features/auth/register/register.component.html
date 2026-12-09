@@ -64,13 +64,13 @@
             name="Senha"
             [ngModel]="senha()"
             (ngModelChange)="senha.set($event)"
-            placeholder="Entre 6 e 72 caracteres"
+            placeholder="Mínimo 8 caracteres (Aa1@)"
             autocomplete="new-password"
-            minlength="6"
+            minlength="8"
             maxlength="72"
             required
           />
-          <span class="form-field__hint">Mínimo de 6 caracteres (máximo de 72 bytes).</span>
+          <span class="form-field__hint">Mínimo 8 caracteres com maiúscula, minúscula, número e símbolo (máx. 72 bytes).</span>
         </div>
 
         <button type="submit" class="btn-primary auth-form__submit" [disabled]="carregando()">
